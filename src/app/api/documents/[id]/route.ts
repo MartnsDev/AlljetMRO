@@ -1,3 +1,4 @@
+import { company } from "@/lib/company";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { session, limit } from "@/lib/server/auth";
@@ -53,7 +54,7 @@ export async function GET(
     return new NextResponse(bytes, {
       headers: {
         "Content-Type": v.mime_type,
-        "Content-Disposition": `attachment; filename="lavilli-${id}.${ext}"`,
+        "Content-Disposition": `attachment; filename="${company.downloadPrefix}-${id}.${ext}"`,
         "Cache-Control": "private, no-store",
         "X-Content-Type-Options": "nosniff",
         "Referrer-Policy": "no-referrer",

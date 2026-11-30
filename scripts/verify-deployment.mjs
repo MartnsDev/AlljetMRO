@@ -62,9 +62,7 @@ try {
       assert.match(headers["cache-control"] || "", /no-store/);
       assert.match(headers["content-security-policy"] || "", /'nonce-/);
       assert.ok(headers["strict-transport-security"]);
-      await page
-        .getByRole("heading", { name: "Bem-vindo à Lavilli" })
-        .waitFor();
+      await page.getByRole("heading", { name: "Bem-vindo à Alljet" }).waitFor();
       assert.equal(await page.getByLabel(/Código administrativo/).count(), 0);
       assert.equal(
         (await context.request.get(base + "/api/health")).status(),

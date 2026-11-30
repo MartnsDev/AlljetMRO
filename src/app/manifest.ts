@@ -1,13 +1,15 @@
+import { company } from "@/lib/company";
 import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Lavilli Jet | Gestão do Hangar",
-    short_name: "Lavilli Jet",
-    lang: "pt-BR",
+    name: company.systemName,
+    short_name: company.systemName,
+    description: company.description,
+    lang: company.locale,
     start_url: "/dashboard",
     display: "standalone",
-    background_color: "#0d213c",
-    theme_color: "#0d213c",
+    background_color: "#ffffff",
+    theme_color: "#a6150e",
     icons: [
       {
         src: "/icon-192.png",

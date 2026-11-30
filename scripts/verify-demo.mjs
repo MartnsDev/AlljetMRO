@@ -48,7 +48,7 @@ try {
     "post",
   );
   await expect(
-    page.getByRole("heading", { name: "Bem-vindo à Lavilli" }),
+    page.getByRole("heading", { name: "Bem-vindo à Alljet" }),
   ).toBeVisible();
   await expect(page.getByLabel(/Código administrativo/)).toHaveCount(0);
   await page

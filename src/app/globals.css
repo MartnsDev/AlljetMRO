@@ -1,35 +1,5 @@
 @import "tailwindcss";
-:root {
-  --bg: #f3f5f8;
-  --surface: #fff;
-  --ink: #17263b;
-  --muted: #63718a;
-  --line: #e2e7ef;
-  --blue: #125572;
-  --brand-gold: #9a642c;
-  --brand-accent: #e2b476;
-  --brand-gold-soft: #f9f0e3;
-  --blue-soft: #eaf2f5;
-  --shadow: 0 3px 15px #20345205;
-  --danger: #a12435;
-  --sidebar: #051c2c;
-  color-scheme: light;
-}
-:root[data-theme="dark"] {
-  --bg: #0d1522;
-  --surface: #152133;
-  --ink: #e8eef7;
-  --muted: #a2b2c8;
-  --line: #2a3a51;
-  --blue: #8fc8df;
-  --brand-gold: #efb56b;
-  --brand-gold-soft: #382b1e;
-  --blue-soft: #1c3252;
-  --shadow: none;
-  --danger: #ff9bab;
-  --sidebar: #091425;
-  color-scheme: dark;
-}
+@import "./brand-theme.css";
 * {
   box-sizing: border-box;
 }
@@ -62,7 +32,7 @@ textarea {
   touch-action: manipulation;
 }
 :focus-visible {
-  outline: 3px solid #4c92eb;
+  outline: 3px solid var(--brand-focus);
   outline-offset: 3px;
 }
 button {
@@ -187,7 +157,7 @@ p {
 .nav-link.active {
   background: #ffffff0d;
   color: #fff;
-  box-shadow: inset 3px 0 #efb56b;
+  box-shadow: inset 3px 0 var(--brand-highlight);
 }
 .sidebar-bottom {
   font-size: 9px;
@@ -1280,16 +1250,18 @@ label small {
   margin-top: 10px;
 }
 
-/* Lavilli Jet: original institutional artwork, preserved on white. */
+/* Supplied institutional logo, with a light backing for both themes. */
 .brand-logo {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 8px;
+  max-width: 100%;
   background: #fff;
-  padding: 11px 16px;
-  border-radius: 8px;
+  padding: 12px;
+  border: 0;
+  border-radius: 4px;
   line-height: 1;
 }
 .brand-logo img {
@@ -1313,7 +1285,7 @@ label small {
 .sidebar .brand-logo {
   width: 100%;
   padding: 16px 13px 13px;
-  border-bottom: 3px solid #efb56b;
+  border-bottom: 3px solid var(--brand-highlight);
   border-radius: 7px;
 }
 .auth-top .brand-logo {
@@ -1342,7 +1314,7 @@ label small {
   position: relative;
   isolation: isolate;
   min-height: 650px;
-  background: #0b2338;
+  background: var(--brand-dark);
   overflow: hidden;
   display: flex;
   align-items: flex-end;
@@ -1357,9 +1329,9 @@ label small {
   inset: 0;
   background: linear-gradient(
     180deg,
-    #0b233800 12%,
-    #0b23383a 42%,
-    #0b2338ed 100%
+    rgba(var(--brand-dark-rgb), 0) 12%,
+    rgba(var(--brand-dark-rgb), 0.2275) 42%,
+    rgba(var(--brand-dark-rgb), 0.9294) 100%
   );
   z-index: -1;
 }
@@ -1368,7 +1340,7 @@ label small {
   color: #fff;
 }
 .auth-visual-content .eyebrow {
-  color: #f4c17f;
+  color: var(--brand-highlight);
   font-size: 8px;
   letter-spacing: 1.7px;
 }
@@ -1406,9 +1378,9 @@ label small {
 .auth-layout .auth-icon {
   width: 50px;
   height: 50px;
-  background: var(--brand-gold-soft);
-  color: var(--brand-gold);
-  border: 1px solid color-mix(in srgb, var(--brand-gold) 20%, transparent);
+  background: var(--brand-soft);
+  color: var(--brand-primary);
+  border: 1px solid color-mix(in srgb, var(--brand-primary) 20%, transparent);
   margin-bottom: 22px;
 }
 .auth-layout .login-card > .eyebrow {
@@ -1440,8 +1412,8 @@ label small {
 }
 .welcome-hangar {
   isolation: isolate;
-  background: #0b2338;
-  border-top: 3px solid #d9a053;
+  background: var(--brand-dark);
+  border-top: 3px solid var(--brand-accent);
 }
 .dashboard-hangar-photo {
   object-fit: cover;
@@ -1453,10 +1425,10 @@ label small {
   inset: 0;
   background: linear-gradient(
     90deg,
-    #0b2338f5 0%,
-    #0b2338e8 32%,
-    #0b233877 65%,
-    #0b23380d 100%
+    rgba(var(--brand-dark-rgb), 0.9608) 0%,
+    rgba(var(--brand-dark-rgb), 0.9098) 32%,
+    rgba(var(--brand-dark-rgb), 0.4667) 65%,
+    rgba(var(--brand-dark-rgb), 0.051) 100%
   );
   z-index: -1;
 }
@@ -1465,7 +1437,7 @@ label small {
   max-width: 75%;
 }
 .welcome-hangar .eyebrow {
-  color: #f4c17f;
+  color: var(--brand-highlight);
 }
 .company-contact-header {
   display: flex;
@@ -1502,7 +1474,7 @@ label small {
   margin-bottom: 13px;
 }
 .company-contact-grid h3 svg {
-  color: var(--brand-gold);
+  color: var(--brand-primary);
 }
 .company-contact-grid address {
   font-style: normal;
@@ -1609,7 +1581,11 @@ label small {
     font-size: 8px;
   }
   .welcome-hangar-shade {
-    background: linear-gradient(90deg, #0b2338f5, #0b2338c9);
+    background: linear-gradient(
+      90deg,
+      rgba(var(--brand-dark-rgb), 0.9608),
+      rgba(var(--brand-dark-rgb), 0.7882)
+    );
   }
   .company-contact-grid {
     grid-template-columns: 1fr;
@@ -1627,7 +1603,7 @@ label small {
   }
 }
 
-/* The same Montserrat family and palette used by voelavillijet.com.br. */
+/* Locally hosted Montserrat, distributed under the included OFL license. */
 @font-face {
   font-family: Montserrat;
   src: url("/brand/Montserrat-Regular.woff2") format("woff2");
@@ -1643,11 +1619,7 @@ label small {
   font-display: swap;
 }
 .brand-logo {
-  background: transparent;
-  border: 0;
-  border-radius: 0;
   box-shadow: none;
-  padding: 0;
 }
 .brand-logo img {
   width: 150px;
@@ -1657,7 +1629,7 @@ label small {
   margin: -29px -18px 20px;
   padding: 22px 24px 17px;
   background: #faf9f6;
-  border-bottom: 2px solid #e2b476;
+  border-bottom: 2px solid var(--brand-highlight);
 }
 .sidebar .brand-logo {
   background: transparent;
@@ -1672,22 +1644,22 @@ label small {
   font-size: 7px;
   letter-spacing: 2px;
   margin-top: 3px;
-  color: #125572;
+  color: var(--brand-primary);
 }
 .access-stage {
-  --access-navy: #051c2c;
-  --access-accent: #e2b476;
-  --access-surface: #fcfbf8;
-  --access-ink: #051c2c;
-  --access-muted: #697781;
+  --access-navy: var(--brand-dark);
+  --access-accent: var(--brand-accent);
+  --access-surface: var(--surface);
+  --access-ink: var(--ink);
+  --access-muted: var(--muted);
   background: var(--access-surface);
   min-height: 100svh;
   display: flex;
   flex-direction: column;
 }
 .access-masthead {
-  background: #fcfbf8;
-  border-bottom: 1px solid #e8e5de;
+  background: var(--access-surface);
+  border-bottom: 1px solid var(--line);
   flex-shrink: 0;
 }
 .access-masthead-inner {
@@ -1723,13 +1695,13 @@ label small {
   align-items: center;
   gap: 6px;
   font-size: 10px;
-  color: #125572;
+  color: var(--brand-primary);
 }
 .access-header-actions .button {
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: #051c2c;
+  color: var(--access-ink);
   padding: 9px 0 9px 18px;
   border-left: 1px solid #ddd6cc;
   font-size: 10px;
@@ -1737,7 +1709,7 @@ label small {
   min-height: 32px;
 }
 .access-header-actions .button:hover {
-  color: #93602c;
+  color: var(--brand-primary);
 }
 .access-scene {
   display: grid;
@@ -1751,7 +1723,7 @@ label small {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  background: #051c2c;
+  background: var(--brand-dark);
   color: #fff;
   overflow: hidden;
   min-height: 680px;
@@ -1768,12 +1740,12 @@ label small {
   background:
     linear-gradient(
       180deg,
-      #051c2c66 0%,
-      #051c2c14 23%,
-      #051c2c63 45%,
-      #051c2cf0 100%
+      rgba(var(--brand-dark-rgb), 0.4) 0%,
+      rgba(var(--brand-dark-rgb), 0.0784) 23%,
+      rgba(var(--brand-dark-rgb), 0.3882) 45%,
+      rgba(var(--brand-dark-rgb), 0.9412) 100%
     ),
-    linear-gradient(90deg, #051c2c6b, transparent 85%);
+    linear-gradient(90deg, rgba(var(--brand-dark-rgb), 0.4196), transparent 85%);
 }
 .access-story-top {
   display: flex;
@@ -1788,7 +1760,7 @@ label small {
 .access-story-rule {
   height: 1px;
   width: 36px;
-  background: #e2b476;
+  background: var(--brand-highlight);
   display: inline-block;
 }
 .access-story-content {
@@ -1801,7 +1773,7 @@ label small {
   font-size: 8px;
   font-weight: 700;
   letter-spacing: 1.8px;
-  color: #e2b476;
+  color: var(--brand-highlight);
   margin-bottom: 23px;
 }
 .access-story-content h2 {
@@ -1813,7 +1785,7 @@ label small {
   color: #fff;
 }
 .access-story-content h2 > span {
-  color: #e2b476;
+  color: var(--brand-highlight);
 }
 .access-story-content > p {
   font-size: 11px;
@@ -1833,7 +1805,8 @@ label small {
   color: #e6d9c7;
 }
 .access-story-categories > span + span {
-  border-left: 1px solid #e2b47666;
+  border-left: 1px solid
+    color-mix(in srgb, var(--brand-highlight) 40%, transparent);
   padding-left: 15px;
 }
 .access-story-footer {
@@ -1853,7 +1826,7 @@ label small {
 }
 .access-story-footer > span:last-child {
   letter-spacing: 2.5px;
-  color: #e2b476;
+  color: var(--brand-highlight);
 }
 .access-gate {
   position: relative;
@@ -1871,7 +1844,7 @@ label small {
   left: 48px;
   width: 65px;
   height: 3px;
-  background: #e2b476;
+  background: var(--brand-highlight);
 }
 .access-form-content {
   width: 100%;
@@ -1880,7 +1853,7 @@ label small {
 }
 .access-eyebrow {
   display: block;
-  color: var(--brand-gold);
+  color: var(--brand-primary);
   font-size: 8px;
   font-weight: 700;
   letter-spacing: 1.8px;
@@ -1916,7 +1889,7 @@ label small {
 .access-field input:not([type="checkbox"]) {
   border: 1px solid #dddcd5;
   background: #fff;
-  color: #051c2c;
+  color: var(--brand-dark);
   border-radius: 3px;
   padding: 13px 14px;
   min-height: 51px;
@@ -1928,8 +1901,9 @@ label small {
     box-shadow 0.15s;
 }
 .access-field input:not([type="checkbox"]):focus {
-  border-color: #b58a52;
-  box-shadow: 0 0 0 3px #e2b47620;
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--brand-highlight) 12.55%, transparent);
   outline: 0;
 }
 .access-field input::placeholder {
@@ -1963,15 +1937,15 @@ label small {
   border-radius: 2px;
 }
 .access-pin-eye:hover {
-  color: #9a642c;
-  background: #e2b47614;
+  color: var(--brand-primary);
+  background: color-mix(in srgb, var(--brand-highlight) 7.84%, transparent);
 }
 .access-submit.button {
   min-height: 51px;
   border-radius: 2px;
-  background: #e2b476;
-  border: 1px solid #e2b476;
-  color: #051c2c;
+  background: var(--brand-accent);
+  border: 1px solid var(--brand-accent);
+  color: var(--brand-on-accent);
   font-weight: 700;
   font-size: 11px;
   padding: 13px 18px;
@@ -1982,9 +1956,9 @@ label small {
   margin-top: 3px;
 }
 .access-submit.button:hover:not(:disabled) {
-  background: #051c2c;
-  border-color: #051c2c;
-  color: #e2b476;
+  background: var(--brand-accent-hover);
+  border-color: var(--brand-accent-hover);
+  color: var(--brand-on-accent);
   filter: none;
 }
 .access-secondary-actions {
@@ -2009,7 +1983,7 @@ label small {
   text-align: left;
 }
 .access-secondary-actions > button:hover {
-  color: var(--brand-gold);
+  color: var(--brand-primary);
 }
 .access-trust {
   display: flex;
@@ -2092,7 +2066,7 @@ label small {
   gap: 12px;
 }
 .access-setup-notice > svg {
-  color: #95622e;
+  color: var(--brand-primary);
   flex-shrink: 0;
 }
 .access-setup-notice > div {
@@ -2111,7 +2085,7 @@ label small {
 .access-setup-notice .button {
   font-size: 10px;
   background: transparent;
-  color: #051c2c;
+  color: var(--brand-dark);
   border: 1px solid #cfc2ad;
   min-height: 39px;
 }
@@ -2123,19 +2097,19 @@ label small {
   font-size: 8px;
   color: #7b858c;
   border: 0;
-  background: #fcfbf8;
+  background: var(--access-surface);
 }
 .footer-separator {
   padding: 0 8px;
-  color: #b18c57;
+  color: var(--brand-primary);
 }
 :root[data-theme="dark"] .access-stage {
-  --access-surface: #0c2233;
-  --access-ink: #f0f0e9;
-  --access-muted: #adbbc5;
+  --access-surface: var(--surface);
+  --access-ink: var(--ink);
+  --access-muted: var(--muted);
 }
 :root[data-theme="dark"] .access-eyebrow {
-  color: #e2b476;
+  color: var(--brand-highlight);
 }
 :root[data-theme="dark"] .access-field input:not([type="checkbox"]) {
   background: #122d40;
@@ -2143,7 +2117,7 @@ label small {
   color: #fff;
 }
 :root[data-theme="dark"] .access-field input:not([type="checkbox"]):focus {
-  border-color: #e2b476;
+  border-color: var(--brand-highlight);
 }
 :root[data-theme="dark"] .access-pin-eye {
   color: #b0bfcc;
@@ -2267,8 +2241,12 @@ label small {
   }
   .access-story-overlay {
     background:
-      linear-gradient(90deg, #051c2cdd, #051c2c3a),
-      linear-gradient(0deg, #051c2c85, transparent);
+      linear-gradient(
+        90deg,
+        rgba(var(--brand-dark-rgb), 0.8667),
+        rgba(var(--brand-dark-rgb), 0.2275)
+      ),
+      linear-gradient(0deg, rgba(var(--brand-dark-rgb), 0.5216), transparent);
   }
   .access-story-photo {
     object-position: 50% 44%;
@@ -2346,26 +2324,26 @@ label small {
   }
 }
 .primary {
-  background: #e2b476;
-  color: #051c2c;
-  border-color: #e2b476;
+  background: var(--brand-accent);
+  color: var(--brand-on-accent);
+  border-color: var(--brand-accent);
   border-radius: 3px;
   font-weight: 700;
 }
 .primary:hover {
-  background: #051c2c;
-  color: #e2b476;
-  border-color: #051c2c;
+  background: var(--brand-accent-hover);
+  color: var(--brand-on-accent);
+  border-color: var(--brand-accent-hover);
   filter: none;
 }
 .access-field input:not([type="checkbox"]):focus-visible {
-  outline: 2px solid #125572;
+  outline: 2px solid var(--brand-primary);
   outline-offset: 2px;
 }
 :root[data-theme="dark"]
   .access-field
   input:not([type="checkbox"]):focus-visible {
-  outline-color: #e2b476;
+  outline-color: var(--brand-highlight);
 }
 .access-field select {
   min-height: 51px;
@@ -2373,7 +2351,7 @@ label small {
   border: 1px solid #dddcd5;
   border-radius: 3px;
   background: #fff;
-  color: #051c2c;
+  color: var(--brand-dark);
   font-size: 12px;
   margin: 0;
 }
@@ -2445,7 +2423,7 @@ textarea {
   outline-offset: 3px;
 }
 :root[data-theme="dark"] :focus-visible {
-  outline-color: #e2b476;
+  outline-color: var(--brand-highlight);
 }
 .button,
 .button.small,
@@ -2610,7 +2588,7 @@ textarea {
   border: 1px solid #e1d6c7;
   border-radius: 6px;
   background: #faf9f6;
-  color: #051c2c;
+  color: var(--brand-dark);
   cursor: pointer;
 }
 
@@ -2632,4 +2610,103 @@ textarea {
   min-height: 44px;
   align-items: center;
   color: var(--blue);
+}
+
+/* Shared institutional presentation. Original logo colors are never filtered. */
+.brand-logo img {
+  display: block;
+  width: 190px;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+.brand-logo small,
+.sidebar .brand-logo small {
+  color: #343b46;
+  font-size: 10px;
+  letter-spacing: 1.8px;
+}
+.sidebar .brand {
+  background: #fff;
+  border-color: var(--brand-accent);
+}
+.sidebar .brand-logo {
+  background: #fff;
+}
+.access-wordmark img {
+  width: 190px;
+}
+.access-product-name {
+  color: var(--muted);
+  font-size: 12px;
+}
+.access-form-content h1 {
+  font-size: clamp(25px, 2.5vw, 32px);
+}
+.access-description {
+  font-size: 14px;
+}
+.access-field label {
+  font-size: 13px;
+}
+.access-submit.button {
+  font-size: 13px;
+}
+.access-operational-note {
+  font-size: 11px;
+}
+.access-page-footer {
+  color: var(--muted);
+  font-size: 11px;
+}
+.access-story-footer {
+  font-size: 10px;
+}
+.institutional-photo {
+  margin: 24px 0 0;
+}
+.institutional-photo img {
+  display: block;
+  width: 100%;
+  height: 260px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.institutional-photo figcaption {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.welcome-hangar {
+  position: relative;
+}
+.welcome-photo-credit {
+  position: absolute;
+  right: 20px;
+  bottom: 12px;
+  max-width: 45%;
+  margin: 0;
+  font-size: 10px;
+  color: #fff;
+  text-align: right;
+}
+@media (max-width: 760px) {
+  .welcome-hangar {
+    flex-direction: column;
+  }
+  .welcome-hangar .welcome-content {
+    max-width: 100%;
+  }
+  .access-wordmark img {
+    width: 160px;
+  }
+  .access-page-footer {
+    font-size: 10px;
+  }
+  .welcome-photo-credit {
+    position: static;
+    max-width: none;
+    text-align: left;
+    margin-top: 16px;
+  }
 }

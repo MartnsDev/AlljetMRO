@@ -1,3 +1,6 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { company } from "@/lib/company";
 import { audit } from "@/lib/server/audit";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -84,7 +87,7 @@ export async function GET(request: Request) {
     const now = dateBR(new Date().toISOString());
     const filter = `De: ${from || "início"}; até: ${to || "hoje"}; situação: ${status || "todas"}; página: ${page}`;
     const headers = {
-      "Content-Disposition": `attachment; filename="lavilli-${entity}-${page}.${format}"`,
+      "Content-Disposition": `attachment; filename="${company.downloadPrefix}-${entity}-${page}.${format}"`,
       "Cache-Control": "no-store",
     };
     if (format === "csv") {
@@ -108,9 +111,15 @@ export async function GET(request: Request) {
       );
     }
     const pdf = await PDFDocument.create();
+    pdf.setTitle(company.systemName + " | " + resources[entity].title);
+    pdf.setAuthor(company.name);
     const font = await pdf.embedFont(StandardFonts.Helvetica);
+    const logo = await pdf.embedPng(
+      await readFile(join(process.cwd(), "public", company.logo.slice(1))),
+    );
     let sheet = pdf.addPage([842, 595]),
-      y = 557;
+      y = 500;
+    sheet.drawImage(logo, { x: 30, y: 525, width: 150, height: 35 });
     const sanitize = (s: string) => s.replace(/[^\x20-\x7E\xA0-\xFF]/g, "?");
     function line(text: string, size = 8) {
       if (y < 35) {
@@ -126,7 +135,7 @@ export async function GET(request: Request) {
       });
       y -= size + 8;
     }
-    line("Lavilli Jet | " + resources[entity].title, 16);
+    line(company.systemName + " | " + resources[entity].title, 16);
     line("Controle operacional interno | Gerado em " + now, 9);
     line(filter);
     line(

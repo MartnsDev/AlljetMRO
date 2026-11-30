@@ -570,6 +570,6 @@ test("report form downloads a PDF with blank optional filters", async ({
   const promise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Gerar relatório" }).click();
   const download = await promise;
-  expect(download.suggestedFilename()).toBe("lavilli-tools-1.pdf");
+  expect(download.suggestedFilename()).toBe("alljet-mro-tools-1.pdf");
   expect(await download.failure()).toBeNull();
 });

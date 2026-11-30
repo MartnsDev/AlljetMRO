@@ -1,24 +1,47 @@
 import { test, expect } from "@playwright/test";
 
-test("access layout fits desktop and mobile, official logo renders, theme persists", async ({
+test("access layout fits desktop and mobile, Alljet assets and PWA render, theme persists", async ({
   page,
   request,
 }, testInfo) => {
   await request.get("/api/auth/status");
   await page.goto("/login");
   await expect(
-    page.getByRole("heading", { name: "Bem-vindo à Lavilli" }),
+    page.getByRole("heading", { name: "Bem-vindo à Alljet" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("img", { name: "Lavilli Jet", exact: true }),
+    page.getByRole("img", { name: "Alljet Manutenção", exact: true }),
   ).toBeVisible();
   await expect
     .poll(() =>
       page
-        .getByRole("img", { name: "Lavilli Jet", exact: true })
+        .getByRole("img", { name: "Alljet Manutenção", exact: true })
         .evaluate((node) => (node as HTMLImageElement).naturalWidth),
     )
     .toBeGreaterThan(0);
+  const manifest = await (await request.get("/manifest.webmanifest")).json();
+  expect(manifest.name).toBe("Alljet MRO");
+  expect(manifest.description).toBe(
+    "Sistema integrado de gestão de manutenção aeronáutica.",
+  );
+  for (const asset of [
+    "/alljet-logo.png",
+    "/brand/aircraft-maintenance.jpg",
+    "/icon.svg",
+    ...manifest.icons.map((icon: { src: string }) => icon.src),
+  ]) {
+    const response = await request.get(asset);
+    expect(response.status(), asset).toBe(200);
+    expect(response.headers()["content-type"], asset).toMatch(/^image\//);
+  }
+  await expect
+    .poll(() =>
+      page
+        .locator(".access-story-photo")
+        .evaluate((node) => (node as HTMLImageElement).naturalWidth),
+    )
+    .toBeGreaterThan(0);
+  await expect(page.locator("body")).not.toContainText(/Lavilli/i);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,

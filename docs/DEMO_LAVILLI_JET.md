@@ -1,4 +1,6 @@
-# Apresentação Lavilli Control — 10 a 15 minutos
+# Apresentação Alljet MRO — 10 a 15 minutos
+
+Roteiro atualizado para a identidade Alljet. O nome do arquivo, os domínios, os serviços e os projetos locais existentes permanecem por compatibilidade; a publicação anterior não comprova publicação desta reformulação.
 
 ## Preparar
 
@@ -8,7 +10,7 @@ A demonstração usa o Supabase local lavilli-control-demo, separado do lavilli-
 
 ## Pitch de 60 segundos
 
-“O Lavilli Control organiza o fluxo do hangar: onde está o material, quem declarou cada operação, o que está reservado, emprestado ou aguardando conferência. César e Maranhão trabalham no mesmo painel, com confirmação das alterações e histórico. Peças, ferramentas, tarefas e documentos permanecem conectados. Os registros apoiam a gestão operacional; a conclusão administrativa no sistema não substitui assinatura técnica nem autoriza retorno ao serviço. Hoje mostramos dados fictícios em ambiente separado.”
+“O Alljet MRO organiza o fluxo do hangar: onde está o material, quem declarou cada operação, o que está reservado, emprestado ou aguardando conferência. César e Maranhão trabalham no mesmo painel, com confirmação das alterações e histórico. Peças, ferramentas, tarefas e documentos permanecem conectados. Os registros apoiam a gestão operacional; a conclusão administrativa no sistema não substitui assinatura técnica nem autoriza retorno ao serviço. Hoje mostramos dados fictícios em ambiente separado.”
 
 ## Roteiro
 

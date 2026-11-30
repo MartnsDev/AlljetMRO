@@ -1,3 +1,4 @@
+import { company } from "@/lib/company";
 import Image from "next/image";
 import { session } from "@/lib/server/auth";
 import Link from "next/link";
@@ -115,7 +116,7 @@ export default async function Dashboard() {
     <>
       <div className="page-heading heading-actions">
         <div>
-          <span className="eyebrow">LAVILLI JET / OPERAÇÃO</span>
+          <span className="eyebrow">{company.systemName} / OPERAÇÃO</span>
           <h1>Visão geral do hangar</h1>
           <p>O que precisa de atenção para organizar o trabalho de hoje.</p>
         </div>
@@ -128,7 +129,7 @@ export default async function Dashboard() {
       </div>
       <section className="welcome-band welcome-hangar">
         <Image
-          src="/brand/hangar-interior.jpg"
+          src={company.imagery.maintenance}
           alt=""
           fill
           sizes="(max-width: 760px) 100vw, 80vw"
@@ -147,6 +148,9 @@ export default async function Dashboard() {
             Movimentar material <ArrowUpRight size={17} />
           </Link>
         </div>
+        <p className="welcome-photo-credit">
+          Imagem ilustrativa · {company.imagery.credit}
+        </p>
       </section>
       <div className="section-heading">
         <h2>Em acompanhamento</h2>

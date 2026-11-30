@@ -1,4 +1,5 @@
 "use client";
+import { company } from "@/lib/company";
 import { useState } from "react";
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { Button } from "./ui/button";
@@ -11,8 +12,8 @@ export function LoginForm({ initialState }: { initialState: AccessState }) {
     [showPin, setShowPin] = useState(false);
   return (
     <div className="access-form-content">
-      <span className="access-eyebrow">GESTÃO DO HANGAR</span>
-      <h1>Bem-vindo à Lavilli</h1>
+      <span className="access-eyebrow">{company.systemName}</span>
+      <h1>{company.welcome}</h1>
       <p className="access-description">
         Selecione seu nome e entre com a senha do hangar.
       </p>

@@ -1,0 +1,41 @@
+/* Alljet presentation tokens. The supplied logo uses red and black.
+   Supporting neutral colors are application choices, not an official brand manual. */
+:root {
+  --brand-accent: #a6150e;
+  --brand-accent-hover: #81110b;
+  --brand-on-accent: #ffffff;
+  --brand-highlight: #ffaaa2;
+  --brand-dark: #171b22;
+  --brand-dark-rgb: 23, 27, 34;
+  --brand-primary: #a6150e;
+  --brand-soft: #fcecea;
+  --brand-focus: #a6150e;
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --ink: #202630;
+  --muted: #5d6877;
+  --line: #dfe3e8;
+  --blue: var(--brand-primary);
+  --blue-soft: var(--brand-soft);
+  --shadow: 0 3px 15px #20263005;
+  --danger: #a12435;
+  --sidebar: var(--brand-dark);
+  --access-surface: var(--surface);
+  --access-ink: var(--ink);
+  --access-muted: var(--muted);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #11151b;
+  --surface: #1c222b;
+  --ink: #eef0f4;
+  --muted: #b0bac8;
+  --line: #36404e;
+  --brand-primary: #ffaaa2;
+  --brand-soft: #382324;
+  --brand-focus: #ffaaa2;
+  --shadow: none;
+  --danger: #ff9bab;
+  --sidebar: #13171d;
+  color-scheme: dark;
+}

@@ -1,4 +1,5 @@
 "use client";
+import { company } from "@/lib/company";
 import Link from "next/link";
 import { Dialog as NavigationDialog } from "radix-ui";
 import { BrandLogo } from "./brand-logo";
@@ -212,7 +213,7 @@ export function Shell({
           </header>
           <main className="main-content">{children}</main>
           <footer>
-            Lavilli Jet · Gestão do Hangar{" "}
+            {company.name} · {company.systemName}{" "}
             <span>
               Conclusões administrativas não autorizam retorno ao serviço.
             </span>

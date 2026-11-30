@@ -1,3 +1,4 @@
+import { company } from "@/lib/company";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import QRCode from "qrcode";
@@ -37,7 +38,7 @@ export async function GET(request: Request) {
       { width: 200, margin: 1 },
     );
     return new NextResponse(
-      `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Etiqueta | Lavilli Jet</title><style>@page{size:${width}mm ${height}mm;margin:2mm}body{font:12px Arial;text-align:center;margin:0}img{height:${height - 13}mm;max-width:90%}p{margin:1mm}@media print{button{display:none}}</style><p><strong>LAVILLI JET</strong> · ${escape(String(r.code ?? r.serial_number ?? r.name ?? ""))}</p><img src="${qr}" alt="QR Code da ficha autenticada"><p>${escape(String(r.name ?? "Controle operacional interno"))}</p><p>Use a opção Imprimir do navegador.</p></html>`,
+      `<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Etiqueta | ${escape(company.systemName)}</title><style>@page{size:${width}mm ${height}mm;margin:2mm}body{font:12px Arial;text-align:center;margin:0}img{height:${height - 20}mm;max-width:90%}img.brand{height:5mm;max-width:30mm;object-fit:contain}p{margin:1mm}@media print{button{display:none}}</style><img class="brand" src="${escape(company.logo)}" alt="${escape(company.name)}"><p><strong>${escape(company.name)}</strong> · ${escape(String(r.code ?? r.serial_number ?? r.name ?? ""))}</p><img src="${qr}" alt="QR Code da ficha autenticada"><p>${escape(String(r.name ?? "Controle operacional interno"))}</p><p>Use a opção Imprimir do navegador.</p></html>`,
       {
         headers: {
           "Content-Type": "text/html; charset=utf-8",

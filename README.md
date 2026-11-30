@@ -1,4 +1,8 @@
-# Lavilli Control
+# Alljet MRO
+
+Repositório atual: [MartnsDev/AlljetMRO](https://github.com/MartnsDev/AlljetMRO).
+
+Sistema integrado de gestão de manutenção aeronáutica da **Alljet Manutenção**. A identidade visual foi reformulada localmente; domínios e identificadores técnicos existentes foram preservados. A versão publicada mencionada abaixo e os relatórios anteriores são históricos, não comprovam publicação desta reformulação. Consulte [identidade e licenças](docs/brand-assets.md) e [entrega da reformulação](docs/ALLJET_REBRAND.md).
 
 Publicado com autorização em **https://lavilli-control.vercel.app**. Acesso e navegação verificados em HTTPS; limitações de operação remota documentadas no [relatório de publicação](docs/DEPLOYMENT_REPORT.md). Relatórios atuais: [segurança](SECURITY_AUDIT.md), [checklist](SECURITY_CHECKLIST.md), [release](docs/RELEASE_READINESS.md), [visual](VISUAL_AUDIT.md), [responsividade](RESPONSIVE_TEST_REPORT.md), [deploy](docs/DEPLOY_GUIDE.md) e [apresentação](docs/DEMO_LAVILLI_JET.md).
 

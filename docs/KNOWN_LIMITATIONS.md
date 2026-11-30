@@ -13,7 +13,7 @@
 - Mobile/Firefox em automação não substituem câmera, leitor QR, download e teclado em cada aparelho real.
 - Refresh a cada minuto em aba visível; não há sincronização Realtime instantânea/offline.
 - Ambiente de testes contém TEST-_; a demo tem banco local próprio com DEMO-_. Nunca reutilizar nenhum deles como banco real nem projetar credenciais privadas.
-- Requisitos legais, retenção, responsáveis e política de privacidade precisam de validação da Lavilli; não foi declarada certificação.
+- Requisitos legais, retenção, responsáveis e política de privacidade precisam de validação da Alljet Manutenção; não foi declarada certificação.
 
 - Importações aceitam originais de até 2 MiB; a confirmação JSON tem limite de 64 KiB. Dividir lotes grandes quando o payload de confirmação exceder esse limite; a API rejeita com 413 antes de gravar.
 

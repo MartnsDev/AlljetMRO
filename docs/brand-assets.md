@@ -1,41 +1,37 @@
-# Identidade visual Lavilli Jet
+# Identidade visual — Alljet Manutenção
 
-Material institucional fornecido pelo proprietário e obtido do domínio oficial `voelavillijet.com.br`. Os arquivos são servidos localmente por `public/brand`, sem chamadas ao site externo para compor as telas. Não foram recoloridos nem modificados os arquivos originais dos logotipos ou fotografias.
+Nome institucional: **Alljet Manutenção**. Nome do sistema: **Alljet MRO**.
+Descrição: **Sistema integrado de gestão de manutenção aeronáutica.** Idioma: português do Brasil.
 
-## Aplicação
+`src/lib/company.ts` centraliza nome, descrição, logotipo, prefixo de downloads e referência fotográfica. `src/app/brand-theme.css` centraliza a paleta e os tokens dos temas claro e escuro. Os componentes existentes e as regras operacionais foram preservados.
 
-- Logotipo ocre oficial no acesso, configuração e menu lateral. O fundo branco preserva o contraste da tipografia azul no tema escuro.
-- Logotipo azul oficial no cartão de contatos da ajuda; favicon original da empresa.
-- Azul profundo e dourado em detalhes, mantendo contraste de formulários/tabelas e persistência de tema.
-- Foto da fachada com o símbolo dourado no acesso; foto interna no painel; fotos frontal e de aeronave na ajuda.
-- Endereço, telefones, WhatsApp 24h, e-mail institucional, mapa de cabeceira e links externos de Cookies/Privacidade conforme material informado pelo proprietário.
+## Logotipo e ícones
 
-Os contatos institucionais **não** configuram automaticamente destinatários de alertas, e-mail autorizado de novos dispositivos nem remetente transacional. Nenhuma credencial, política de acesso, PIN ou configuração Supabase foi alterada por esta atualização.
+O arquivo `public/alljet-logo.png` já estava disponível no projeto. É usado sem recoloração, distorção ou filtros; proporção original 300 × 70. Um fundo branco assegura legibilidade do texto preto em ambos os temas. Não foi inventado outro logotipo.
 
-As imagens são institucionais; não representam presença atual de aeronaves, situação operacional ou evidência de manutenção. As políticas externas são identificadas como pertencentes ao site institucional, sem afirmar que substituem políticas específicas da aplicação.
+Os ícones PWA (`public/icon.svg`, `icon-192.png`, `icon-512.png`) e o favicon (`public/brand/favicon.png`) compõem esse mesmo arquivo, com fundo branco e identificação MRO. O vermelho e o preto da referência orientam a paleta; os tons de apoio são escolhas de interface, não um manual oficial da marca.
 
-## Origem dos arquivos
+Montserrat Regular e Bold são fontes genéricas preservadas, hospedadas localmente. Licença: `public/brand/OFL-Montserrat.txt`.
 
-| Arquivo local         | Fonte original                                                                                                                 |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `logo-ochre.png`      | https://voelavillijet.com.br/wp-content/uploads/2023/02/05-lavillijet-ocre.png                                                 |
-| `logo-blue.png`       | https://voelavillijet.com.br/wp-content/uploads/2023/02/03-lavillijet-azul.png                                                 |
-| `logo-primary.png`    | https://voelavillijet.com.br/wp-content/uploads/elementor/thumbs/logo-lavilli-1-q2li0wxqlbxuvtqxzw7scv6uw0hl8gkuid1435o910.png |
-| `favicon.png`         | https://voelavillijet.com.br/wp-content/uploads/2023/02/favicon.png                                                            |
-| `hangar-interior.jpg` | https://voelavillijet.com.br/wp-content/uploads/2023/02/Hangar-01.jpg                                                          |
-| `hangar-aircraft.jpg` | https://voelavillijet.com.br/wp-content/uploads/2023/02/Hangar-02.jpg                                                          |
-| `hangar-front.jpg`    | https://voelavillijet.com.br/wp-content/uploads/2023/02/Hangar-04.jpg                                                          |
-| `hangar-sign.jpg`     | https://voelavillijet.com.br/wp-content/uploads/2023/02/Hangar-06.jpg                                                          |
-| `hangar-contact.jpg`  | https://voelavillijet.com.br/wp-content/uploads/2023/03/fale-conosco-atendimento.jpg                                           |
+## Fotografia ilustrativa
 
-`src/lib/company.ts` centraliza contatos públicos; `BrandLogo` mantém o logotipo consistente e `CompanyContact` apresenta as referências institucionais na ajuda.
+- Arquivo: `public/brand/aircraft-maintenance.jpg`.
+- Autor: Peter Xie / Pexels.
+- Página: https://www.pexels.com/photo/large-commercial-airplane-in-maintenance-hangar-37616785/
+- Fonte: https://images.pexels.com/photos/37616785/pexels-photo-37616785.jpeg?auto=compress&cs=tinysrgb&w=1800
+- Licença consultada em 30/11/2026: https://www.pexels.com/license/ permite uso gratuito em aplicações; não permite sugerir endosso por pessoas ou marcas retratadas.
+- A imagem é servida localmente. As telas a identificam como ilustrativa; ela não representa instalações, clientes ou capacidade operacional da Alljet.
 
-## Validação desta atualização
+## Recursos antigos retirados
 
-Lint, TypeScript, formatação, verificação de padrões de segredos e build passaram. Os 12 testes HTTP passaram contra a build de produção local na porta 3002. As sete imagens utilizadas nas telas responderam 200 com tipo de imagem; login e configuração incluíram o logotipo oficial. Os dois links institucionais de políticas responderam 200. Não houve navegador conectado para revisão visual ou captura de tela; testes visuais desktop/mobile continuam pendentes.
+Foram retirados de `public/brand` os quatro logotipos `logo-blue`, `logo-primary`, `logo-official`, `logo-ochre`, o favicon dourado e as seis fotografias institucionais `hangar-contact`, `hangar-aircraft`, `hangar-interior`, `hangar-hd`, `hangar-sign`, `hangar-front`. O antigo `favicon.png` foi substituído pelo ícone Alljet. Nenhum desses arquivos mantinha referência ativa no código no momento da retirada.
 
-## Segunda revisão — referência direta do site
+Não foram alteradas fotografias, certificados, documentos ou registros operacionais do banco ou Storage.
 
-O acesso passou a usar o mesmo logotipo `logo-lavilli-1.png` do cabeçalho institucional, Montserrat Regular/Bold originais e os tokens de cor do CSS oficial: #051C2C, #125572 e #E2B476. O logotipo fica sobre o próprio cabeçalho claro, sem moldura destacada. A composição usa foto interna ampla, tipografia de destaque e botões dourados retangulares. Fonte, licença OFL e imagens ficam locais. Fontes consultadas: `https://voelavillijet.com.br/wp-content/uploads/elementor/css/post-4.css`, `post-9.css` e arquivos de fontes do domínio oficial.
+## Contatos e compatibilidade
 
-Novos arquivos: `logo-official.png`, `Montserrat-Regular.woff2`, `Montserrat-Bold.woff2`, `OFL-Montserrat.txt`. Os testes de Chrome temporário validaram desktop/mobile, logo carregado, tema persistente e o estado de primeiro acesso; capturas foram revisadas visualmente.
+Endereço, telefone, WhatsApp, e-mail e políticas externas da antiga empresa foram retirados das interfaces. Não foram atribuídos contatos ou políticas fictícios à Alljet. Os dados oficiais podem ser acrescentados após fornecimento pelo responsável.
+
+Permanecem os domínios Vercel, referências Supabase, nome de cookies `lavilli_*`, chave de preferência `lavilli-theme`, nomes de serviços, segredos de CI e identificadores de testes isolados. São contratos técnicos de compatibilidade, não marca exibida. Renomeá-los requer uma etapa própria com revisão de dependências.
+
+Relatórios anteriores, evidências de publicação, migrations e registros históricos conservam a identidade de sua época. A troca visual local não altera a titularidade nem separa dados das empresas, e não comprova que uma nova versão foi publicada.

@@ -1,3 +1,4 @@
+import { company } from "@/lib/company";
 import { NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { db, rpc } from "@/lib/server/db";
@@ -50,7 +51,7 @@ export async function POST(request: Request) {
           throw new Error("RECIPIENT_UNAVAILABLE");
         const providerId = await sendMail(
           recipient.email,
-          "Lavilli Jet | " + alert.name,
+          company.systemName + " | " + alert.name,
           `${alert.name}\nControle operacional interno.\n${process.env.APP_URL}/records/${alert.entity}/${alert.entity_id}`,
           item.dedup_key,
         );

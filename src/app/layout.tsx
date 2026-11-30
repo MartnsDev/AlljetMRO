@@ -1,15 +1,14 @@
+import { company } from "@/lib/company";
 import type { Metadata } from "next";
 import "./globals.css";
 import { headers } from "next/headers";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Lavilli Jet | Gestão do Hangar",
-  description: "Controle operacional interno de hangar",
+  title: `${company.systemName} | ${company.name}`,
+  description: company.description,
   manifest: "/manifest.webmanifest",
   icons: {
-    icon: [
-      { url: "/brand/favicon-gold.svg", type: "image/svg+xml", sizes: "any" },
-    ],
+    icon: [{ url: "/icon.svg", type: "image/svg+xml", sizes: "any" }],
   },
   robots: { index: false, follow: false },
 };
@@ -20,7 +19,7 @@ export default async function RootLayout({
 }) {
   const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
-    <html lang="pt-BR" suppressHydrationWarning>
+    <html lang={company.locale} suppressHydrationWarning>
       <body>
         <script
           nonce={nonce}

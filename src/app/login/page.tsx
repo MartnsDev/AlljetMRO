@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { ArrowUpRight, MapPin } from "lucide-react";
 import { LoginForm } from "@/components/login-form";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { BrandLogo } from "@/components/brand-logo";
@@ -18,11 +17,8 @@ export default async function Login() {
       <header className="access-masthead">
         <div className="access-masthead-inner">
           <BrandLogo className="access-wordmark" />
-          <span className="access-product-name">GESTÃO DO HANGAR</span>
+          <span className="access-product-name">{company.systemName}</span>
           <div className="access-header-actions">
-            <a href={company.website} target="_blank" rel="noopener noreferrer">
-              Conheça a Lavilli <ArrowUpRight size={14} />
-            </a>
             <ThemeToggle />
           </div>
         </div>
@@ -30,21 +26,21 @@ export default async function Login() {
       <div className="access-scene">
         <section
           className="access-story"
-          aria-label="Hangar Lavilli Jet em Jundiaí"
+          aria-label="Gestão de manutenção aeronáutica"
         >
           <Image
-            src="/brand/hangar-hd.jpg"
-            alt="Fachada e aeronaves no hangar Lavilli Jet em Jundiaí"
+            src={company.imagery.maintenance}
+            alt="Aeronave em hangar de manutenção, imagem ilustrativa"
             fill
             preload
             unoptimized
-            style={{ objectPosition: "left center" }}
+            style={{ objectPosition: "center" }}
             sizes="(max-width: 900px) 100vw, 57vw"
             className="access-story-photo"
           />
           <div className="access-story-overlay" />
           <div className="access-story-top">
-            <span className="access-story-rule" /> AVIAÇÃO EXECUTIVA · JUNDIAÍ
+            <span className="access-story-rule" /> MANUTENÇÃO AERONÁUTICA
           </div>
           <div className="access-story-content">
             <span className="access-story-kicker">
@@ -67,10 +63,8 @@ export default async function Login() {
             </div>
           </div>
           <div className="access-story-footer">
-            <span>
-              <MapPin size={13} /> Jundiaí, São Paulo
-            </span>
-            <span>LAVILLI JET</span>
+            <span>Imagem ilustrativa · {company.imagery.credit}</span>
+            <span>{company.name}</span>
           </div>
         </section>
         <section className="access-gate" aria-label="Entrada do sistema">
@@ -85,8 +79,8 @@ export default async function Login() {
       </div>
       <footer className="access-page-footer">
         <span>
-          Lavilli Jet <span className="footer-separator">/</span> Gestão do
-          Hangar
+          {company.name} <span className="footer-separator">/</span>{" "}
+          {company.systemName}
         </span>
         <span>Organização em solo. Atenção em cada detalhe.</span>
       </footer>
