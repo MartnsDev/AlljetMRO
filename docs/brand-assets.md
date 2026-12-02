@@ -7,7 +7,7 @@ Descrição: **Sistema integrado de gestão de manutenção aeronáutica.** Idio
 
 ## Logotipo e ícones
 
-O arquivo `public/alljet-logo.png` já estava disponível no projeto. É usado sem recoloração, distorção ou filtros; proporção original 300 × 70. Um fundo branco assegura legibilidade do texto preto em ambos os temas. Não foi inventado outro logotipo.
+O arquivo `public/alljet-logo.png` já estava disponível no projeto. O arquivo original e sua proporção de 300 × 70 foram preservados. No tema claro, o texto preto aparece sobre fundo branco. No tema escuro, um filtro CSS inverte a luminosidade e recompõe a matiz para tornar o texto claro e manter a asa vermelha, com fundo transparente. A impressão remove o filtro. Não foi criado outro logotipo.
 
 Os ícones PWA (`public/icon.svg`, `icon-192.png`, `icon-512.png`) e o favicon (`public/brand/favicon.png`) compõem esse mesmo arquivo, com fundo branco e identificação MRO. O vermelho e o preto da referência orientam a paleta; os tons de apoio são escolhas de interface, não um manual oficial da marca.
 

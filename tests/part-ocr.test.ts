@@ -33,14 +33,14 @@ describe("scanned codes cannot navigate to foreign sites or arbitrary applicatio
     expect(scanDestination(origin + path, origin)).toBe(path);
     expect(scanDestination(path, origin)).toBe(path);
   });
-  it("treats external URLs, scripts and malformed record addresses as search text", () => {
+  it("rejects external URLs, scripts and malformed record addresses", () => {
     for (const value of [
       "https://foreign.invalid" + path,
       "javascript:alert(1)",
       "/api/operations",
       "/records/tools/------------------------------------",
     ])
-      expect(scanDestination(value, origin)).toMatch(/^\/search\?q=/);
+      expect(scanDestination(value, origin)).toBeNull();
     expect(scanDestination("", origin)).toBeNull();
   });
 });

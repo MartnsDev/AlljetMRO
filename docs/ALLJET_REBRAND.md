@@ -20,7 +20,7 @@ Identificadores com o nome anterior ainda existem onde necessários à compatibi
 
 ## Recursos e pendências institucionais
 
-Veja [origens, licença, recursos retirados e compatibilidade](brand-assets.md). O logotipo já disponível foi usado sem alteração de cores/proporções. Contatos oficiais e um manual formal de marca da Alljet ainda não foram fornecidos; não foram inventados.
+Veja [origens, licença, recursos retirados e compatibilidade](brand-assets.md). O arquivo original do logotipo foi preservado. O ajuste posterior para o tema escuro usa filtro CSS de exibição, documentado em `brand-assets.md`. Contatos oficiais e um manual formal de marca da Alljet ainda não foram fornecidos; não foram inventados.
 
 ## Validação
 

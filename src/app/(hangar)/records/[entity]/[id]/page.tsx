@@ -1,3 +1,4 @@
+import { labelEntities, type LabelEntity } from "@/lib/domain/scan";
 import { RelatedRecords } from "@/components/related-records";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -140,9 +141,7 @@ export default async function Detail({
                 </div>
               ))}
           </dl>
-          {["tools", "part_instances", "locations", "tool_kits"].includes(
-            entity,
-          ) && (
+          {labelEntities.includes(entity as LabelEntity) && (
             <a
               className="button outline"
               href={`/api/labels?entity=${entity}&id=${id}`}

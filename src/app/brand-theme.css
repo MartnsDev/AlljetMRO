@@ -10,6 +10,9 @@
   --brand-primary: #a6150e;
   --brand-soft: #fcecea;
   --brand-focus: #a6150e;
+  --brand-logo-surface: #ffffff;
+  --brand-logo-label: #343b46;
+  --brand-logo-filter: none;
   --bg: #f4f5f7;
   --surface: #ffffff;
   --ink: #202630;
@@ -34,6 +37,9 @@
   --brand-primary: #ffaaa2;
   --brand-soft: #382324;
   --brand-focus: #ffaaa2;
+  --brand-logo-surface: transparent;
+  --brand-logo-label: var(--ink);
+  --brand-logo-filter: invert(1) hue-rotate(180deg);
   --shadow: none;
   --danger: #ff9bab;
   --sidebar: #13171d;

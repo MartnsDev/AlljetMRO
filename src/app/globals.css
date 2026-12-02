@@ -1250,7 +1250,7 @@ label small {
   margin-top: 10px;
 }
 
-/* Supplied institutional logo, with a light backing for both themes. */
+/* Original logo asset with theme-aware presentation. */
 .brand-logo {
   display: inline-flex;
   flex-direction: column;
@@ -1258,7 +1258,7 @@ label small {
   justify-content: center;
   gap: 8px;
   max-width: 100%;
-  background: #fff;
+  background: var(--brand-logo-surface);
   padding: 12px;
   border: 0;
   border-radius: 4px;
@@ -2612,26 +2612,42 @@ textarea {
   color: var(--blue);
 }
 
-/* Shared institutional presentation. Original logo colors are never filtered. */
+/* Shared logo presentation; dark mode lifts contrast without changing the asset. */
 .brand-logo img {
   display: block;
   width: 190px;
   max-width: 100%;
   height: auto;
   object-fit: contain;
+  filter: var(--brand-logo-filter);
 }
 .brand-logo small,
 .sidebar .brand-logo small {
-  color: #343b46;
+  color: var(--brand-logo-label);
   font-size: 10px;
   letter-spacing: 1.8px;
 }
 .sidebar .brand {
-  background: #fff;
+  background: var(--brand-logo-surface);
   border-color: var(--brand-accent);
 }
 .sidebar .brand-logo {
-  background: #fff;
+  background: var(--brand-logo-surface);
+}
+:root[data-theme="dark"] .auth-top .brand-logo {
+  border-color: var(--line);
+  box-shadow: none;
+}
+@media print {
+  .brand-logo {
+    background: #fff;
+  }
+  .brand-logo img {
+    filter: none;
+  }
+  .brand-logo small {
+    color: #343b46;
+  }
 }
 .access-wordmark img {
   width: 190px;
@@ -2708,5 +2724,131 @@ textarea {
     max-width: none;
     text-align: left;
     margin-top: 16px;
+  }
+}
+
+/* Scanner: bounded preview and generous controls for mobile and gloved use. */
+.scanner-heading,
+.scanner-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.scanner-heading {
+  justify-content: space-between;
+}
+.scanner-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+.scanner-viewport {
+  position: relative;
+  min-height: 180px;
+  max-height: 380px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--brand-dark);
+  color: #fff;
+}
+.scanner-viewport video {
+  width: 100%;
+  max-height: 380px;
+  object-fit: contain;
+}
+.scanner-placeholder {
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+}
+.scanner-guide {
+  position: absolute;
+  inset: 15% 12%;
+  border: 3px solid #fff;
+  border-radius: 12px;
+  box-shadow: 0 0 0 200px #0004;
+  pointer-events: none;
+}
+.scanner-controls .button,
+.scanner form .button {
+  min-height: 48px;
+}
+.scanner-controls label {
+  flex: 1;
+  min-width: 180px;
+}
+.scanner-controls select {
+  margin-bottom: 0;
+}
+.scanner-photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.scanner-photos input {
+  max-width: 100%;
+  min-height: 48px;
+}
+.scanner-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 16px;
+  background: var(--blue-soft);
+  border-left: 3px solid var(--brand-primary);
+  color: var(--ink);
+}
+.scanner-notice svg {
+  flex-shrink: 0;
+}
+.scanner-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+}
+.scanner-result {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 20px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.scanner-result h3 {
+  font-size: 18px;
+  margin: 10px 0;
+}
+.scanner-result dl {
+  margin: 0 0 16px;
+}
+.scanner-result dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 12px;
+  padding: 6px 0;
+}
+.scanner-result dt {
+  color: var(--muted);
+}
+.scanner-result dd {
+  margin: 0;
+}
+@media (max-width: 600px) {
+  .scanner-photos {
+    grid-template-columns: 1fr;
+  }
+  .scanner-controls .button {
+    flex: 1;
+    white-space: normal;
+  }
+  .scanner form input {
+    font-size: 16px;
   }
 }

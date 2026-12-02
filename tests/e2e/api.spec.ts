@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 for (const path of [
+  "/api/scan?code=TEST-UNKNOWN",
   "/api/options/tools",
   "/api/kits/00000000-0000-4000-8000-000000000001",
   "/api/documents/00000000-0000-4000-8000-000000000001",

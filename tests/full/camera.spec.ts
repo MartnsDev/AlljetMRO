@@ -64,6 +64,10 @@ test("reads a QR photo with no native BarcodeDetector and never sends the image"
     mimeType: "image/png",
     buffer: png,
   });
+  await expect(
+    page.getByRole("link", { name: "Abrir ficha", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Abrir ficha", exact: true }).click();
   await expect(page).toHaveURL(new RegExp(path + "$"));
   expect(posts).toEqual([]);
 });
@@ -86,8 +90,11 @@ test("reads a photographed Code 128 and searches its actual value", async ({
     mimeType: "image/png",
     buffer: png,
   });
-  await expect(page).toHaveURL(/\/search\?q=/);
-  expect(new URL(page.url()).searchParams.get("q")).toBe(f.t);
+  await expect(page.locator(".scanner").getByRole("status")).toContainText(
+    "Código duplicado ou ambíguo",
+  );
+  await expect(page.locator(".scanner-result")).toHaveCount(3);
+  await expect(page).toHaveURL(/\/scan$/);
 });
 test("decodes a real synthetic camera stream and releases its track after opening the record", async ({
   page,
@@ -141,7 +148,11 @@ test("decodes a real synthetic camera stream and releases its track after openin
   await page
     .getByRole("button", { name: "Iniciar câmera", exact: true })
     .click();
-  await expect(page).toHaveURL(new RegExp(path + "$"), { timeout: 30000 });
+  await expect(
+    page.getByRole("link", { name: "Abrir ficha", exact: true }),
+  ).toBeVisible({ timeout: 30000 });
+  await page.getByRole("link", { name: "Abrir ficha", exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(path + "$"));
   expect(
     await page.evaluate(
       () => (window as unknown as { cameraStopped: boolean }).cameraStopped,
@@ -164,7 +175,10 @@ test("permission denial leaves photo and manual lookup available", async ({
     .getByRole("button", { name: "Iniciar câmera", exact: true })
     .click();
   await expect(
-    page.getByRole("alert").filter({ hasText: "Permita o acesso" }),
+    page
+      .locator(".scanner")
+      .getByRole("alert")
+      .filter({ hasText: "Permita o acesso" }),
   ).toContainText("Permita o acesso");
   await expect(
     page.getByLabel("Ler foto da galeria", { exact: true }),
@@ -387,7 +401,10 @@ test("real local OCR prefills the exact catalog and serial and preserves its pho
     .click();
   await confirm(page);
   await expect(
-    page.getByRole("status").filter({ hasText: "Arquivo enviado e salvo" }),
+    page
+      .locator(".scanner")
+      .getByRole("status")
+      .filter({ hasText: "Arquivo enviado e salvo" }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Usar foto da leitura", exact: true }),
@@ -474,8 +491,11 @@ test("reads the known finder pattern and handles a missing record safely", async
     mimeType: "image/png",
     buffer: png,
   });
-  await expect(page).toHaveURL(new RegExp(path + "$"));
+  await expect(page).toHaveURL(/\/scan$/);
+  await expect(page.locator(".scanner").getByRole("status")).toContainText(
+    "Nenhum registro encontrado",
+  );
   await expect(
-    page.getByRole("heading", { name: "Registro não encontrado", exact: true }),
-  ).toBeVisible();
+    page.getByRole("link", { name: "Abrir ficha", exact: true }),
+  ).toHaveCount(0);
 });

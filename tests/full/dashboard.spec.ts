@@ -350,6 +350,7 @@ test("global search and QR manual fallback find a record without camera permissi
     .getByLabel("Código patrimonial, P/N, S/N ou endereço da etiqueta")
     .fill("/records/tools/" + toolId);
   await page.getByRole("button", { name: "Buscar código informado" }).click();
+  await page.getByRole("link", { name: "Abrir ficha", exact: true }).click();
   await expect(page).toHaveURL("/records/tools/" + toolId);
 });
 test("search, empty result, pagination, theme persistence and logout work", async ({

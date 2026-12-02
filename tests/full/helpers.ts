@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import WebSocket from "ws";
 import { randomUUID } from "node:crypto";
 const actors = new WeakMap<APIRequestContext, string>();
+const origin = process.env.TEST_BASE_URL || "http://localhost:3100";
 export function isolated() {
   if (
     process.env.FULL_VERIFICATION !== "local-only" ||
@@ -26,7 +27,7 @@ export function admin() {
 }
 export async function elevate(request: APIRequestContext) {
   const r = await request.post("/api/security", {
-    headers: { origin: "http://localhost:3100" },
+    headers: { origin },
     data: { action: "elevate", pin: process.env.TEST_PIN },
   });
   expect(r.status(), await r.text()).toBe(200);
@@ -43,7 +44,7 @@ export async function login(
   expect(mechanic).toBeTruthy();
   const r = await request.post("/api/auth/login", {
     timeout: 30000,
-    headers: { origin: "http://localhost:3100" },
+    headers: { origin },
     data: { mechanic_id: mechanic.id, pin: process.env.TEST_PIN },
   });
   expect(r.status(), await r.text()).toBe(200);
@@ -59,7 +60,7 @@ export async function confirmed(
   const mechanic_id = actor ?? actors.get(request) ?? (await login(request));
   const operation_id = randomUUID();
   const c = await request.post("/api/confirm", {
-    headers: { origin: "http://localhost:3100" },
+    headers: { origin },
     data: { pin: process.env.TEST_PIN, mechanic_id, operation_id, command },
   });
   expect(c.status(), await c.text()).toBe(200);
@@ -76,7 +77,7 @@ export async function operate(
 ) {
   const payload = await confirmed(request, command);
   const r = await request.post("/api/operations", {
-    headers: { origin: "http://localhost:3100" },
+    headers: { origin },
     data: payload,
   });
   expect(r.status(), await r.text()).toBe(status);
@@ -120,7 +121,7 @@ export async function action(
       ),
     ].join("\n");
     const preview = await request.post("/api/imports/preview", {
-      headers: { origin: "http://localhost:3100" },
+      headers: { origin },
       multipart: {
         file: {
           name: "source.csv",
