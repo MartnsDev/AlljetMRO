@@ -2852,3 +2852,12 @@ textarea {
     font-size: 16px;
   }
 }
+
+.tool-custody {
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.tool-custody h2 {
+  margin: 0;
+}

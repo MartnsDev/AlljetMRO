@@ -1,4 +1,5 @@
 import { labelEntities, type LabelEntity } from "@/lib/domain/scan";
+import { toolCustody } from "@/lib/server/tool-custody";
 import { RelatedRecords } from "@/components/related-records";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -26,6 +27,7 @@ export default async function Detail({
   } catch {
     notFound();
   }
+  const custody = entity === "tools" ? await toolCustody(row) : undefined;
   const refs = await referenceLabels(
     [row],
     [...meta.fields, ...(meta.columns ?? [])],
@@ -92,7 +94,7 @@ export default async function Detail({
           Identificador {id} · versão {row.version ?? 1}
         </p>
       </div>
-      <RecordActions entity={entity} row={row} />
+      <RecordActions entity={entity} row={row} custody={custody} />
       {entity === "part_instances" && (
         <PartDocumentCapture
           key={id}

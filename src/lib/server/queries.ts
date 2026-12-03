@@ -62,7 +62,7 @@ export async function get(entity: string, id: string) {
   if (error) throw new Error("NOT_FOUND");
   return data as Row;
 }
-export async function options(entity: string) {
+export async function options(entity: string, activeOnly = false) {
   await session();
   if (entity !== "mechanics" && !resources[entity])
     throw new Error("NOT_FOUND");
@@ -71,6 +71,7 @@ export async function options(entity: string) {
     .select("*")
     .order("created_at", { ascending: false })
     .limit(200);
+  if (entity === "locations" && activeOnly) query = query.eq("active", true);
   if (entity === "mechanics") query = query.eq("active", true);
   else if (entity !== "audit_events") query = query.is("archived_at", null);
   const { data, error } = await query;

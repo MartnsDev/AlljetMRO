@@ -4,6 +4,7 @@ export type Field = {
   label: string;
   type: string;
   required: boolean;
+  activeOnly?: boolean;
 };
 export type Resource = {
   title: string;
