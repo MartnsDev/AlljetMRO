@@ -13,11 +13,20 @@ import { DocumentUpload } from "@/components/document-upload";
 import { PrivatePhoto } from "@/components/private-photo";
 import { StockActions } from "@/components/stock-actions";
 import { stockContext } from "@/lib/server/stock";
+import {
+  InventoryPanel,
+  InventoryItemPanel,
+} from "@/components/inventory-panel";
 import { KitActions } from "@/components/kit-actions";
 export default async function Detail({
   params,
+  searchParams,
 }: {
   params: Promise<{ entity: string; id: string }>;
+  searchParams: Promise<{
+    lots_page?: string | string[];
+    items_page?: string | string[];
+  }>;
 }) {
   const { entity, id } = await params,
     meta = resources[entity];
@@ -97,6 +106,10 @@ export default async function Detail({
       </div>
       <RecordActions entity={entity} row={row} />
       {stock && <StockActions lot={row} context={stock} />}
+      {entity === "physical_counts" && (
+        <InventoryPanel count={row} query={await searchParams} />
+      )}
+      {entity === "physical_count_items" && <InventoryItemPanel item={row} />}
       {entity === "part_instances" && (
         <PartDocumentCapture
           key={id}
@@ -112,11 +125,15 @@ export default async function Detail({
           <h2>Dados do registro</h2>
           <dl className="detail-list">
             {Object.entries(row)
-              .filter(([key]) => !["id", "version"].includes(key))
+              .filter(
+                ([key]) => !["id", "version", "lot_version"].includes(key),
+              )
               .map(([key, value]) => (
                 <div key={key}>
                   <dt>
-                    {meta.fields.find((f) => f.key === key)?.label ??
+                    {[...meta.fields, ...(meta.columns ?? [])].find(
+                      (f) => f.key === key,
+                    )?.label ??
                       (
                         {
                           quantity: "Quantidade física",

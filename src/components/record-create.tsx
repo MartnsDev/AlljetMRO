@@ -19,6 +19,7 @@ export function RecordCreate({
   partNumber?: string;
 }) {
   const router = useRouter();
+  const openInventory = entity === "physical_counts";
   const continueToUnit = entity === "part_catalog" && Boolean(serialNumber);
   return (
     <OperationForm
@@ -26,14 +27,18 @@ export function RecordCreate({
       fields={fields}
       initial={initial}
       command={{ action: "create", entity }}
-      refreshOnSuccess={!continueToUnit}
+      refreshOnSuccess={!continueToUnit && !openInventory}
       onSuccess={(saved) => {
-        if (!continueToUnit) return;
+        if (!continueToUnit && !openInventory) return;
         const id =
           saved && typeof saved === "object" && "id" in saved
             ? saved.id
             : undefined;
-        if (typeof id === "string" && /^[a-f0-9-]{36}$/i.test(id))
+        if (typeof id === "string" && /^[a-f0-9-]{36}$/i.test(id)) {
+          if (openInventory) {
+            router.push("/records/physical_counts/" + id);
+            return;
+          }
           router.push(
             "/records/part_instances?" +
               new URLSearchParams({
@@ -42,7 +47,7 @@ export function RecordCreate({
                 part_number: partNumber,
               }),
           );
-        else router.refresh();
+        } else router.refresh();
       }}
     >
       <Plus size={18} /> Novo cadastro

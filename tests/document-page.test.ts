@@ -42,6 +42,7 @@ it("renders a clear notice instead of an unusable file picker on the existing sc
   const { default: Detail } =
     await import("../src/app/(hangar)/records/[entity]/[id]/page");
   const tree = await Detail({
+    searchParams: Promise.resolve({}),
     params: Promise.resolve({
       entity: "documents",
       id: "00000000-0000-4000-8000-000000000001",

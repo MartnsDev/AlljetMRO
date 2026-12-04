@@ -4,6 +4,7 @@ import { z } from "zod";
 import { session, sameOrigin } from "@/lib/server/auth";
 import { rpc } from "@/lib/server/db";
 import { failure } from "@/lib/server/errors";
+import { requireInventoryAvailable } from "@/lib/server/inventory-availability";
 import { parseCommand } from "@/lib/domain/commands";
 import { operationHash } from "@/lib/domain/security";
 export async function POST(request: Request) {
@@ -19,6 +20,7 @@ export async function POST(request: Request) {
       .strict()
       .parse(await jsonBody(request));
     const command = parseCommand(b.command);
+    await requireInventoryAvailable(command);
     const result = await rpc("run_operation", {
       p_session: s.id,
       p_confirmation: b.confirmation_id,

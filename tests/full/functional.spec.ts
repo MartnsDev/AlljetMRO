@@ -256,7 +256,7 @@ test("inventory count rejects stale stock, reconciles once and requires resoluti
   await action(request, "inventory_close", { id: inv.id }, 409);
   await action(request, "inventory_reconcile", { id: count.id });
   expect((await row("stock_lots", f.lot.id)).quantity).toBe(8);
-  await action(request, "inventory_reconcile", { id: count.id }, 400);
+  await action(request, "inventory_reconcile", { id: count.id }, 409);
   await action(request, "inventory_close", { id: inv.id });
   expect((await row("physical_counts", inv.id)).status).toBe("closed");
   const next = await create(request, "physical_counts", {

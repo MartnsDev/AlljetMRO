@@ -16,6 +16,7 @@ psql -X -q -v ON_ERROR_STOP=1 -c 'create schema storage; create table storage.bu
 for migration in supabase/migrations/*.sql; do psql -X -q -v ON_ERROR_STOP=1 -f "$migration"; done
 psql -X -q -v ON_ERROR_STOP=1 -f supabase/tests/domain.sql >/dev/null
 psql -X -q -v ON_ERROR_STOP=1 -f supabase/tests/stock_integrity.sql >/dev/null
+psql -X -q -v ON_ERROR_STOP=1 -f supabase/tests/inventory.sql >/dev/null
 psql -X -q -v ON_ERROR_STOP=1 -f supabase/tests/security.sql >/dev/null
 # Two independent sessions race on the same tool and stock lot.
 worker() { psql -X -q -v ON_ERROR_STOP=1 -c "$1" >/dev/null 2>&1; }
@@ -35,9 +36,21 @@ worker "select tests.call(jsonb_build_object('action','stock','data',jsonb_build
 worker "select tests.call(jsonb_build_object('action','stock','data',jsonb_build_object('lot_id',tests.id('race_lot'),'kind','receive','quantity',1),'reason','Idempotência concorrente'),'00000000-0000-4000-8000-000000000099');" & b=$!
 wait "$a"; wait "$b"
 psql -X -q -v ON_ERROR_STOP=1 -c "select tests.assert((select quantity=3 from public.stock_lots where id=tests.id('race_lot')),'concurrent retry applies once');"
+# Inventory parent locking prevents closure from overtaking an in-flight count.
+set +e
+worker "select tests.call(jsonb_build_object('action','inventory_close','data',jsonb_build_object('id',tests.id('inventory-race-close')),'reason','Encerramento concorrente'));" & a=$!
+worker "select tests.call(jsonb_build_object('action','inventory_count','data',jsonb_build_object('count_id',tests.id('inventory-race-close'),'lot_id',tests.id('inventory-race-new-lot'),'lot_version',1,'counted',0),'reason','Contagem concorrente'));" & b=$!
+wait "$a"; ra=$?; wait "$b"; rb=$?
+if [[ $((ra+rb)) -eq 0 || ( "$ra" != 0 && "$rb" != 0 ) ]]; then echo 'Inventory close/count race failed'; exit 1; fi
+worker "select tests.call(jsonb_build_object('action','inventory_recount','data',jsonb_build_object('id',tests.id('inventory-race-recount-item'),'version',1,'lot_version',2,'counted',7),'reason','Recontagem concorrente'));" & a=$!
+worker "select tests.call(jsonb_build_object('action','inventory_reconcile','data',jsonb_build_object('id',tests.id('inventory-race-recount-item'),'version',1),'reason','Conciliação concorrente'));" & b=$!
+wait "$a"; ra=$?; wait "$b"; rb=$?
+if [[ $((ra+rb)) -eq 0 || ( "$ra" != 0 && "$rb" != 0 ) ]]; then echo 'Inventory recount/reconcile race failed'; exit 1; fi
+set -e
+psql -X -q -v ON_ERROR_STOP=1 -c "select tests.assert(not exists(select 1 from public.physical_counts c join public.physical_count_items i on i.count_id=c.id where c.id=tests.id('inventory-race-close') and c.status='closed' and not i.reconciled),'closing cannot leave a pending count');select tests.assert((select (i.reconciled and i.counted=8 and l.quantity=8) or (not i.reconciled and i.counted=7 and l.quantity=10) from public.physical_count_items i join public.stock_lots l on l.id=i.lot_id where i.id=tests.id('inventory-race-recount-item')),'concurrent recount cannot change the values actually reconciled');"
 pg_dump --format=custom --no-owner --schema=public --schema=private_security --file="$backup_file"
 createdb "$restore_database"
 PGDATABASE="$restore_database" psql -X -q -v ON_ERROR_STOP=1 -c "drop schema public;"
 PGDATABASE="$restore_database" pg_restore --dbname="$restore_database" --no-owner --exit-on-error "$backup_file"
 PGDATABASE="$restore_database" psql -X -q -v ON_ERROR_STOP=1 -c "do \$\$begin if not exists(select 1 from public.stock_lots where quantity=3) then raise exception 'Restore validation failed';end if;if has_function_privilege('anon','public.run_operation(uuid,uuid,uuid,text,jsonb)','EXECUTE') then raise exception 'Restore grants validation failed';end if;end\$\$;"
-echo 'PASS: migrations, permissions, business rules, rollback, 3 concurrent races and database dump/restore.'
+echo 'PASS: migrations, permissions, business rules, rollback, 5 concurrent races and database dump/restore.'

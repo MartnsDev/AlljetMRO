@@ -265,7 +265,7 @@ export const resources: Record<string, Resource> = {
   physical_counts: {
     title: "Inventários",
     description:
-      "Abra uma sessão e registre contagens para reconciliar divergências.",
+      "Registre os lotes escolhidos no local e concilie divergências com histórico.",
     fields: [
       {
         key: "name",
@@ -277,6 +277,7 @@ export const resources: Record<string, Resource> = {
         key: "location_id",
         label: "Localização",
         type: "ref:locations",
+        activeOnly: true,
         required: true,
       },
     ],

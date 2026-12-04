@@ -139,10 +139,21 @@ const definitions: Record<string, z.ZodType> = {
     .object({
       count_id: id,
       lot_id: id,
+      lot_version: z.number().int().positive(),
       counted: z.number().finite().min(0).max(1e12),
     })
     .strict(),
-  inventory_reconcile: z.object({ id }).strict(),
+  inventory_reconcile: z
+    .object({ id, version: z.number().int().positive() })
+    .strict(),
+  inventory_recount: z
+    .object({
+      id,
+      version: z.number().int().positive(),
+      lot_version: z.number().int().positive(),
+      counted: z.number().finite().min(0).max(1e12),
+    })
+    .strict(),
   alert_status: z
     .object({ id, status: z.enum(["acknowledged", "resolved"]) })
     .strict(),
@@ -210,7 +221,7 @@ const definitions: Record<string, z.ZodType> = {
       registration: z.string().regex(/^[A-Z0-9]{2,3}-[A-Z0-9]{3,5}$/),
     })
     .strict(),
-  inventory_close: z.object({ id }).strict(),
+  inventory_close: z.object({ id, empty: z.boolean().optional() }).strict(),
 };
 definitions.import_rows = z
   .object({

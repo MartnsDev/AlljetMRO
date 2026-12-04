@@ -65,6 +65,50 @@ export async function failure(error: unknown) {
       409,
       "Item indisponível ou com condição/documentação pendente.",
     ],
+    INVENTORY_CLOSED: [
+      409,
+      "Este inventário está encerrado. Abra outra sessão para novas contagens.",
+    ],
+    INVENTORY_ITEM_CLOSED: [
+      409,
+      "Esta contagem já foi conciliada. Consulte seu histórico.",
+    ],
+    INVENTORY_ITEM_CHANGED: [
+      409,
+      "A contagem foi revista por outro operador. Atualize a ficha antes de conciliar.",
+    ],
+    INVENTORY_STOCK_CHANGED: [
+      409,
+      "O lote foi movimentado depois da leitura. Atualize a ficha e faça uma nova contagem física.",
+    ],
+    INVENTORY_LOCATION_INVALID: [
+      409,
+      "O lote não pertence ao local deste inventário ou o local está indisponível.",
+    ],
+    INVENTORY_ALREADY_COUNTED: [
+      409,
+      "Este lote já foi contado nesta sessão. Use Registrar recontagem para corrigir a contagem pendente.",
+    ],
+    INVENTORY_RESERVED: [
+      409,
+      "A quantidade encontrada é menor que o saldo reservado. Confira as reservas antes de conciliar.",
+    ],
+    INVENTORY_CHANGED: [
+      409,
+      "Esta sessão recebeu contagens depois da abertura da tela. Atualize a ficha antes de encerrar.",
+    ],
+    INVENTORY_EMPTY: [
+      409,
+      "Registre e concilie ao menos uma contagem antes de encerrar.",
+    ],
+    INVENTORY_PENDING: [
+      409,
+      "Existem contagens pendentes. Concilie ou reconte antes de encerrar.",
+    ],
+    INVENTORY_UNAVAILABLE: [
+      503,
+      "A atualização de segurança do inventário ainda não está disponível neste ambiente.",
+    ],
     STOCK_CHANGED: [
       409,
       "O lote mudou depois da abertura da tela. Atualize a ficha e confira o recebimento antes de liberar o material.",

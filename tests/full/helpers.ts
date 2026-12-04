@@ -111,6 +111,26 @@ export async function action(
   status = 200,
   entity?: string,
 ) {
+  if (kind === "inventory_count" && data.lot_version === undefined)
+    data = {
+      ...data,
+      lot_version: (await row("stock_lots", String(data.lot_id))).version,
+    };
+  if (
+    ["inventory_reconcile", "inventory_recount"].includes(kind) &&
+    data.version === undefined
+  )
+    data = {
+      ...data,
+      version: (await row("physical_count_items", String(data.id))).version,
+    };
+  if (kind === "inventory_recount" && data.lot_version === undefined) {
+    const item = await row("physical_count_items", String(data.id));
+    data = {
+      ...data,
+      lot_version: (await row("stock_lots", String(item.lot_id))).version,
+    };
+  }
   if (kind === "stock" && data.kind === "verify" && data.version === undefined)
     data = {
       ...data,

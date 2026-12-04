@@ -168,29 +168,6 @@ export function RecordActions({ entity, row }: { entity: string; row: Row }) {
           command={{ action: "task_status", entity, data: base }}
         />
       )}
-      {entity === "physical_counts" && (
-        <>
-          <OperationForm
-            title="Registrar contagem"
-            fields={[
-              f("lot_id", "Lote contado", "ref:stock_lots"),
-              f("counted", "Quantidade encontrada", "number"),
-            ]}
-            command={{ action: "inventory_count", data: { count_id: row.id } }}
-          />
-          <OperationForm
-            title="Encerrar inventário"
-            variant="outline"
-            command={{ action: "inventory_close", data: { id: row.id } }}
-          />
-        </>
-      )}
-      {entity === "physical_count_items" && !row.reconciled && (
-        <OperationForm
-          title="Conciliar divergência"
-          command={{ action: "inventory_reconcile", data: { id: row.id } }}
-        />
-      )}
       {entity === "external_shipments" && (
         <>
           {row.status === "preparing" ? (

@@ -11,6 +11,7 @@ import {
 import { db } from "@/lib/server/db";
 import { failure } from "@/lib/server/errors";
 import { operationHash } from "@/lib/domain/security";
+import { requireInventoryAvailable } from "@/lib/server/inventory-availability";
 import { parseCommand } from "@/lib/domain/commands";
 export async function POST(request: Request) {
   try {
@@ -29,6 +30,7 @@ export async function POST(request: Request) {
     await checkPin(b.pin);
     await clearLimit("confirm", s.id);
     const command = parseCommand(b.command);
+    await requireInventoryAvailable(command);
     const { data: actor, error: aerr } = await db()
       .from("mechanics")
       .select("id")
