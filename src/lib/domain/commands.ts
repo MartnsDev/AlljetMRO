@@ -81,6 +81,7 @@ const definitions: Record<string, z.ZodType> = {
   tool_return: z
     .object({
       tool_id: id,
+      checkout_id: id,
       location_id: id,
       condition: z.enum(["available", "damaged", "quarantine", "missing"]),
     })

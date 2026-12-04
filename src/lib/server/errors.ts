@@ -156,6 +156,18 @@ export async function failure(error: unknown) {
       503,
       "Não foi possível confirmar o envio. Mantenha o arquivo selecionado e tente confirmar novamente; a mesma operação será conferida antes de repetir o armazenamento.",
     ],
+    TOOL_CHECKOUT_CHANGED: [
+      409,
+      "Esta retirada já foi devolvida ou substituída. Atualize a ficha antes de continuar.",
+    ],
+    TOOL_LOCATION_INVALID: [
+      409,
+      "Escolha um local ativo e não arquivado para a guarda da ferramenta.",
+    ],
+    TOOL_DUE_IN_PAST: [
+      400,
+      "O retorno previsto precisa ser posterior ao momento da retirada.",
+    ],
     NOT_FOUND: [404, "Registro não encontrado."],
     EMAIL_DISABLED: [503, "O envio de e-mail ainda não está configurado."],
   };

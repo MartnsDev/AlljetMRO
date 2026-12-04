@@ -136,6 +136,16 @@ export async function action(
       ...data,
       version: (await row("stock_lots", String(data.lot_id))).version,
     };
+  if (kind === "tool_return" && !data.checkout_id) {
+    const { data: checkout, error } = await admin()
+      .from("tool_checkouts")
+      .select("id")
+      .eq("tool_id", data.tool_id)
+      .is("returned_at", null)
+      .single();
+    expect(error).toBeNull();
+    data = { ...data, checkout_id: checkout!.id };
+  }
   if (kind === "import_rows" && !data.source_id) {
     const rows = data.rows as Record<string, unknown>[];
     const keys = Object.keys(rows[0]);

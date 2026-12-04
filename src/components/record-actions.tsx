@@ -1,4 +1,6 @@
 "use client";
+import { ToolActions } from "./tool-actions";
+import type { ToolCustody } from "@/lib/domain/tool-custody";
 import { OperationForm } from "./operation-form";
 import { resources, type Field } from "@/lib/domain/resources";
 import type { Row } from "@/lib/server/queries";
@@ -8,7 +10,15 @@ const f = (
   type: string,
   required = true,
 ): Field => ({ key, label, type, required });
-export function RecordActions({ entity, row }: { entity: string; row: Row }) {
+export function RecordActions({
+  entity,
+  row,
+  custody,
+}: {
+  entity: string;
+  row: Row;
+  custody?: ToolCustody;
+}) {
   const base = { id: row.id, version: row.version };
   return (
     <div className="record-actions">
@@ -110,71 +120,8 @@ export function RecordActions({ entity, row }: { entity: string; row: Row }) {
           />
         </>
       )}
-      {entity === "tools" && (
-        <>
-          {row.status === "in_use" ? (
-            <OperationForm
-              title="Devolver ferramenta"
-              key="tool-return"
-              fields={[
-                f("location_id", "Local de guarda", "ref:locations"),
-                f(
-                  "condition",
-                  "Estado na devolução",
-                  "select:available,damaged,quarantine,missing",
-                ),
-              ]}
-              command={{ action: "tool_return", data: { tool_id: row.id } }}
-            />
-          ) : row.status === "available" ? (
-            <OperationForm
-              title="Retirar ferramenta"
-              key="tool-checkout"
-              fields={[
-                f("destination", "Destino / finalidade", "text"),
-                f(
-                  "aircraft_id",
-                  "Aeronave (se aplicável)",
-                  "ref:aircraft",
-                  false,
-                ),
-                f("task_id", "Tarefa", "ref:maintenance_tasks", false),
-                f(
-                  "work_order_id",
-                  "Ordem de serviço",
-                  "ref:work_orders",
-                  false,
-                ),
-                f("due_at", "Retorno previsto", "datetime-local", false),
-              ]}
-              command={{ action: "tool_checkout", data: { tool_id: row.id } }}
-            />
-          ) : null}
-          <OperationForm
-            title="Registrar condição"
-            key="tool-condition"
-            variant="outline"
-            fields={[
-              f(
-                "status",
-                "Estado informado",
-                "select:available,damaged,maintenance,quarantine,missing,retired,calibration",
-              ),
-            ]}
-            command={{ action: "tool_condition", data: { tool_id: row.id } }}
-          />
-          <OperationForm
-            title="Registrar calibração"
-            variant="outline"
-            fields={[
-              f("performed_at", "Data da calibração", "date"),
-              f("due_at", "Próximo vencimento", "date"),
-              f("result", "Resultado informado", "select:accepted,rejected"),
-              f("certificate_reference", "Referência do certificado", "text"),
-            ]}
-            command={{ action: "calibration", data: { tool_id: row.id } }}
-          />
-        </>
+      {entity === "tools" && custody && (
+        <ToolActions row={row} custody={custody} />
       )}
       {["maintenance_tasks", "work_orders"].includes(entity) && (
         <OperationForm
