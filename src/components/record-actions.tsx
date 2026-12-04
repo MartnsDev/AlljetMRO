@@ -30,9 +30,30 @@ export function RecordActions({ entity, row }: { entity: string; row: Row }) {
         <OperationForm
           title="Editar cadastro"
           variant="outline"
-          fields={resources[entity].fields}
+          description={
+            entity === "part_catalog"
+              ? "P/N e fabricante preservam a identidade e o histórico. Cadastre outra identificação para uma peça diferente."
+              : undefined
+          }
+          fields={resources[entity].fields.filter(
+            (f) =>
+              entity !== "part_catalog" ||
+              !["part_number", "manufacturer"].includes(f.key),
+          )}
           initial={row}
-          command={{ action: "update", entity, ...base }}
+          command={{
+            action: "update",
+            entity,
+            ...base,
+            ...(entity === "part_catalog"
+              ? {
+                  data: {
+                    part_number: row.part_number,
+                    manufacturer: row.manufacturer,
+                  },
+                }
+              : {}),
+          }}
         />
       )}
       {entity === "aircraft" && (
@@ -324,6 +345,7 @@ export function RecordActions({ entity, row }: { entity: string; row: Row }) {
         />
       )}
       {[
+        "document_links",
         "organizations",
         "part_catalog",
         "locations",
@@ -332,9 +354,17 @@ export function RecordActions({ entity, row }: { entity: string; row: Row }) {
         "app_settings",
       ].includes(entity) && (
         <OperationForm
-          title="Arquivar cadastro"
+          title={
+            entity === "document_links"
+              ? "Arquivar vínculo"
+              : "Arquivar cadastro"
+          }
           variant="destructive"
-          description="O cadastro será arquivado; o histórico será preservado."
+          description={
+            entity === "document_links"
+              ? "Somente o vínculo será arquivado. O documento, as versões e o histórico serão preservados."
+              : "O cadastro será arquivado; o histórico será preservado."
+          }
           command={{ action: "archive", entity, ...base }}
         />
       )}

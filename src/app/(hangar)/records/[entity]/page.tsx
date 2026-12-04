@@ -1,11 +1,13 @@
 import Link from "next/link";
-import { z } from "zod";
 import { notFound } from "next/navigation";
 import { ArrowUpRight, Filter, PackageOpen } from "lucide-react";
 import { resources, label } from "@/lib/domain/resources";
 import { list, referenceLabels } from "@/lib/server/queries";
 import { RecordCreate } from "@/components/record-create";
-import { db } from "@/lib/server/db";
+import { session } from "@/lib/server/auth";
+import { readPartQuery, type PartIdentity } from "@/lib/domain/part-identity";
+import { findPartIdentity } from "@/lib/server/part-identity";
+import { PartIdentityResults } from "@/components/part-identity-results";
 import { dateBR, dayKeySP } from "@/lib/utils";
 export default async function Records({
   params,
@@ -25,49 +27,44 @@ export default async function Records({
     meta = resources[entity];
   if (!meta) notFound();
   const raw = await searchParams;
-  const pn =
-    typeof raw.part_number === "string"
-      ? raw.part_number.trim().slice(0, 100)
-      : "";
-  const sn =
-    typeof raw.serial_number === "string"
-      ? raw.serial_number.trim().slice(0, 100)
-      : "";
+  await session();
+  let pn = "",
+    sn = "",
+    catalogId = "",
+    identityError = "";
+  if (["part_catalog", "part_instances"].includes(entity)) {
+    try {
+      ({ pn, sn, catalogId } = readPartQuery(raw));
+    } catch {
+      identityError =
+        "Identificação inválida. Informe P/N e série completos, com até 200 caracteres e sem caracteres invisíveis. Nenhum valor foi cortado ou associado.";
+    }
+  }
   const initial: Record<string, unknown> = {};
+  let identity: PartIdentity | undefined;
   if (entity === "part_catalog" && pn)
     Object.assign(initial, {
       part_number: pn,
-      name: "Peça " + pn,
+      name:
+        pn.length <= 195
+          ? "Peça " + pn
+          : "Peça identificada pelo P/N informado",
       unit: "un",
       minimum_stock: 0,
     });
-  if (entity === "part_instances" && (pn || sn)) {
+  if (
+    entity === "part_instances" &&
+    (pn || sn || catalogId) &&
+    !identityError
+  ) {
     Object.assign(initial, {
       serial_number: sn,
       condition: "pending",
       documentation: "pending",
     });
-    const query = db()
-      .from("part_catalog")
-      .select("id,part_number")
-      .is("archived_at", null);
-    const suppliedId =
-      typeof raw.catalog_id === "string" &&
-      z.uuid().safeParse(raw.catalog_id).success
-        ? raw.catalog_id
-        : "";
-    const { data: matches, error } = await (
-      suppliedId
-        ? query.eq("id", suppliedId)
-        : query.ilike("part_number", pn.replace(/[\\%_]/g, "\\$&"))
-    ).limit(2);
-    if (error) throw error;
-    if (
-      matches?.length === 1 &&
-      (!pn ||
-        matches[0].part_number.toLocaleUpperCase() === pn.toLocaleUpperCase())
-    )
-      initial.catalog_id = matches[0].id;
+    identity = await findPartIdentity({ pn, sn, catalogId });
+    if (identity.catalogs.length === 1 && !identity.catalogs[0].archived_at)
+      initial.catalog_id = identity.catalogs[0].id;
   }
   const search = {
       q: typeof raw.q === "string" ? raw.q : "",
@@ -143,32 +140,25 @@ export default async function Records({
           />
         )}
       </div>
-      {(entity === "part_catalog" || entity === "part_instances") &&
-        (pn || sn) && (
-          <section className="card stack">
-            <p>
-              Dados da leitura: P/N <strong>{pn || "não identificado"}</strong>{" "}
-              · S/N <strong>{sn || "não identificado"}</strong>. Abra Novo
-              cadastro e confira os campos antes de salvar.
-            </p>
-            {entity === "part_instances" && !initial.catalog_id && (
-              <p>
-                Selecione o item do catálogo. Se este P/N ainda não está
-                cadastrado,{" "}
-                <Link
-                  className="record-link"
-                  href={
-                    "/records/part_catalog?" +
-                    new URLSearchParams({ part_number: pn, serial_number: sn })
-                  }
-                >
-                  cadastre primeiro o Part Number
-                </Link>
-                .
-              </p>
-            )}
-          </section>
-        )}
+      {identityError && (
+        <p className="notice" role="alert">
+          {identityError}
+        </p>
+      )}
+      {identity && (
+        <PartIdentityResults
+          result={identity}
+          pn={pn}
+          sn={sn}
+          catalogId={catalogId}
+        />
+      )}
+      {entity === "part_catalog" && pn && (
+        <p className="notice">
+          Confira o P/N completo e o fabricante antes de salvar. Cadastros de
+          fabricantes diferentes permanecem separados.
+        </p>
+      )}
 
       {entity === "locations" && (
         <div className="subnav">

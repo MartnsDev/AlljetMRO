@@ -7,11 +7,13 @@ import { resources } from "@/lib/domain/resources";
 export function PartDocumentCapture({
   partId,
   partNumber,
+  manufacturer = "",
   serialNumber,
   uploadsReady,
 }: {
   partId: string;
   partNumber: string;
+  manufacturer?: string;
   serialNumber: string;
   uploadsReady: boolean;
 }) {
@@ -19,11 +21,12 @@ export function PartDocumentCapture({
     [linked, setLinked] = useState(false),
     [error, setError] = useState("");
   return (
-    <section className="card stack">
+    <section className="card stack" style={{ overflowWrap: "anywhere" }}>
       <h2>Foto e documento desta peça</h2>
       <p>
         P/N <strong>{partNumber || "Consultar catálogo"}</strong> · S/N{" "}
-        <strong>{serialNumber}</strong>
+        <strong>{serialNumber}</strong> · Fabricante{" "}
+        <strong>{manufacturer || "não informado"}</strong>
       </p>
       <p className="fine-print">
         Cadastre a identificação do documento, confirme o vínculo com esta
@@ -35,7 +38,11 @@ export function PartDocumentCapture({
           title="Cadastrar documento desta peça"
           fields={resources.documents.fields}
           initial={{
-            name: `Documento · ${partNumber} · S/N ${serialNumber}`,
+            name:
+              `Documento · ${partNumber} · S/N ${serialNumber}${manufacturer ? " · " + manufacturer : ""}`
+                .length <= 200
+                ? `Documento · ${partNumber} · S/N ${serialNumber}${manufacturer ? " · " + manufacturer : ""}`
+                : "Documento da peça identificada nesta ficha",
             category: "internal",
           }}
           command={{ action: "create", entity: "documents" }}
@@ -79,7 +86,7 @@ export function PartDocumentCapture({
         (uploadsReady ? (
           <DocumentUpload
             documentId={documentId}
-            expectedPart={{ partNumber, serialNumber }}
+            expectedPart={{ partId, partNumber, serialNumber }}
           />
         ) : (
           <p className="notice">

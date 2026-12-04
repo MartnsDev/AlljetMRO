@@ -3,21 +3,26 @@ import { useEffect, useRef, useState } from "react";
 import { OperationForm } from "./operation-form";
 import { useHydrated } from "@/lib/use-hydrated";
 import { preparePhoto } from "@/lib/photo";
+import { partIdentifierKey } from "@/lib/domain/part-identity";
 import { usePhotoDraft } from "./photo-draft";
-export function DocumentUpload({
-  documentId,
-  expectedPart,
-}: {
+type UploadProps = {
   documentId: string;
-  expectedPart?: { partNumber: string; serialNumber: string };
-}) {
+  expectedPart?: { partId: string; partNumber: string; serialNumber: string };
+};
+export function DocumentUpload(props: UploadProps) {
+  return <DocumentUploadForm key={props.documentId} {...props} />;
+}
+function DocumentUploadForm({ documentId, expectedPart }: UploadProps) {
   const ready = useHydrated();
   const { draft, setDraft } = usePhotoDraft();
   const draftMatches =
     !expectedPart ||
     !draft ||
-    (draft.serialNumber === expectedPart.serialNumber &&
-      draft.partNumber.toUpperCase() === expectedPart.partNumber.toUpperCase());
+    (partIdentifierKey(draft.serialNumber) ===
+      partIdentifierKey(expectedPart.serialNumber) &&
+      partIdentifierKey(draft.partNumber) ===
+        partIdentifierKey(expectedPart.partNumber) &&
+      (!draft.partId || draft.partId === expectedPart.partId));
   const [uploaded, setUploaded] = useState(false);
   const selection = useRef(0);
   const input = useRef<HTMLInputElement>(null),
@@ -94,7 +99,11 @@ export function DocumentUpload({
             type="button"
             className="button outline"
             disabled={!ready || preparing || !draftMatches}
-            onClick={() => void selectFile(draft.file)}
+            onClick={() => {
+              if (expectedPart && !draft.partId)
+                setDraft({ ...draft, partId: expectedPart.partId });
+              void selectFile(draft.file);
+            }}
           >
             Usar foto da leitura
           </button>

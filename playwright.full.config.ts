@@ -57,6 +57,7 @@ export default defineConfig({
       testMatch: [
         "**/dashboard.spec.ts",
         "**/camera.spec.ts",
+        "**/parts.spec.ts",
         "**/scanner.spec.ts",
       ],
       use: {
@@ -74,6 +75,7 @@ export default defineConfig({
       testMatch: [
         "**/dashboard.spec.ts",
         "**/camera.spec.ts",
+        "**/parts.spec.ts",
         "**/scanner.spec.ts",
       ],
       use: {
@@ -86,6 +88,7 @@ export default defineConfig({
       testMatch: [
         "**/dashboard.spec.ts",
         "**/camera.spec.ts",
+        "**/parts.spec.ts",
         "**/scanner.spec.ts",
       ],
       use: {
