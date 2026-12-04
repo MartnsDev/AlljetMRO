@@ -62,7 +62,7 @@ Pendências físicas: Android e iPhone/Safari via HTTPS; permissão real; altern
 
 ## Comandos de reprodução
 
-Use Node 22 e o Supabase local ativo. O executor obtém somente as credenciais locais e gera um PIN de teste aleatório.
+Para reproduzir após a revisão de segurança de 04/12/2026, use Node 24 e o Supabase local ativo. Os resultados originais acima foram obtidos com Node 22. O executor obtém somente as credenciais locais e gera um PIN de teste aleatório.
 
 ```sh
 npm run typecheck

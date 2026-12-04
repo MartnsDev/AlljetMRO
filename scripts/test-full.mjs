@@ -19,6 +19,8 @@ if (!tls && process.argv.some((arg) => arg.includes("scanner-webkit")))
   );
 const appUrl = `${tls ? "https" : "http"}://localhost:3100`;
 const cli = ["--yes", "supabase@2.122.0"];
+if (process.env.VERIFICATION_SUPABASE_WORKDIR)
+  cli.push("--workdir", process.env.VERIFICATION_SUPABASE_WORKDIR);
 const status = JSON.parse(
   execFileSync("npx", [...cli, "status", "--output", "json"], {
     encoding: "utf8",

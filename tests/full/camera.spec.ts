@@ -401,10 +401,7 @@ test("real local OCR prefills the exact catalog and serial and preserves its pho
     .click();
   await confirm(page);
   await expect(
-    page
-      .locator(".scanner")
-      .getByRole("status")
-      .filter({ hasText: "Arquivo enviado e salvo" }),
+    page.getByRole("status").filter({ hasText: "Arquivo enviado e salvo" }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Usar foto da leitura", exact: true }),

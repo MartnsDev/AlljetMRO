@@ -4,11 +4,11 @@ Publicação autorizada pelo proprietário e concluída em 24/10/2026 (America/S
 
 ## Projeto e versão
 
-- Repositório exclusivo: `MartnsDev/Lavilli-MRO`.
+- Repositório exclusivo: `MartnsDev/AlljetMRO`.
 - Projeto Vercel: `lavilli-control`, equipe `matheus-s-projects-3ebcc424`.
 - Versão e verificações atuais: [DEPLOY_TESTS.md](DEPLOY_TESTS.md); publicação inicial e correção de documentos registradas nos respectivos relatórios.
-- Node `22.x`, Next.js, região `iad1`.
-- Instalação: `npm ci --legacy-peer-deps`; build: `npm run build`.
+- Runtime preparado nesta revisão para a próxima publicação: Node `24.x`, Next.js, região `iad1`. A produção não foi alterada nesta etapa.
+- Instalação: `npm ci --engine-strict`; build: `npm run build`.
 - Publicação manual via CLI; auto deploy Git continua desativado em `vercel.json`. Preview desativado e sem credenciais de produção.
 - Plano existente Hobby, sem upgrade ou cobrança ativada. Uso comercial exige Pro/Enterprise segundo as [regras da Vercel](https://vercel.com/docs/limits/fair-use-guidelines); regularizar o plano antes do uso empresarial.
 

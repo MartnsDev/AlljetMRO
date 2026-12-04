@@ -251,3 +251,43 @@ test("deceptive file headers, traversal names and public Storage cannot bypass t
     "/storage/v1/object/public/operational-documents/unknown";
   expect((await request.get(path)).status()).toBeGreaterThanOrEqual(400);
 });
+
+test("security update: login and logout never expose HttpOnly cookies in internal response headers", async ({
+  request,
+}) => {
+  const state = await (await request.get("/api/auth/status")).json();
+  const actor = state.mechanics.find(
+    (mechanic: { name: string }) => mechanic.name === "César",
+  );
+  const loginResponse = await request.post("/api/auth/login", {
+    headers: { origin },
+    data: { mechanic_id: actor.id, pin: process.env.TEST_PIN },
+  });
+  expect(loginResponse.status()).toBe(200);
+  const flags = loginResponse
+    .headersArray()
+    .filter((header) => header.name.toLowerCase() === "set-cookie")
+    .map((header) => ({
+      name: header.value.split("=")[0],
+      httpOnly: /;\s*httponly(?:;|$)/i.test(header.value),
+      secure: /;\s*secure(?:;|$)/i.test(header.value),
+      sameSite: /;\s*samesite=strict(?:;|$)/i.test(header.value),
+    }));
+  const sessionCookie = flags.find((cookie) =>
+    cookie.name.endsWith("lavilli_session"),
+  );
+  expect(sessionCookie).toMatchObject({
+    httpOnly: true,
+    secure: true,
+    sameSite: true,
+  });
+  expect("x-middleware-set-cookie" in loginResponse.headers()).toBe(false);
+  expect(loginResponse.headers()["cache-control"]).toContain("no-store");
+  const logoutResponse = await request.post("/api/auth/logout", {
+    headers: { origin },
+    data: {},
+  });
+  expect(logoutResponse.status()).toBe(200);
+  expect("x-middleware-set-cookie" in logoutResponse.headers()).toBe(false);
+  expect((await request.get("/api/health")).status()).toBe(401);
+});
