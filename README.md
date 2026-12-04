@@ -15,7 +15,8 @@ Aplicação operacional de hangar em português, construída neste repositório.
 ## Executar
 
 ```bash
-npm ci --legacy-peer-deps
+# Node 24.x (consulte .nvmrc)
+npm ci --engine-strict
 cp .env.example .env.local
 npm run dev
 ```

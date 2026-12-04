@@ -19,7 +19,7 @@
 
 15. Vínculos de consumo/reserva com tarefas/OS/aeronaves são colunas opcionais de stock_movements, a fonte do histórico físico. Não há duplicação do saldo em tabelas de materiais. As fichas agregam os registros relacionados mais recentes.
 
-16. O primeiro teste real do SDK revelou exigência de WebSocket nativo no Node 20. Foi adicionado transporte `ws` exclusivo do servidor e dos scripts de backup/restore, com teste de regressão de construção do cliente sem rede. Node 22 continua recomendado para CI/deploy.
+16. O primeiro teste real do SDK revelou exigência de WebSocket nativo no Node 20. Foi adicionado transporte `ws` exclusivo do servidor e dos scripts de backup/restore, com teste de regressão de construção do cliente sem rede. Na implantação inicial, Node 22 era o alvo de CI/deploy. A revisão de segurança de 04/12/2026 passa a preparar Node 24; veja NEXT_SECURITY_VALIDATION.md.
 17. O CLI Supabase 2.122.0 foi usado para vincular somente `ecyzjuhryfqqpqoskyth`, cujo PostgreSQL é 17. A configuração local foi ajustada de 16 para 17; testes de domínio anteriores em PostgreSQL 16 permanecem evidência de compatibilidade do SQL.
 
 18. O acesso foi refeito com a paleta real do site (#051C2C, #125572, #E2B476), Montserrat local e logotipo original `logo-lavilli-1.png`, integrado ao cabeçalho. Fonte com licença OFL incluída. Chrome automatizado em perfil temporário permitiu testar desktop/mobile e revisar capturas, embora o conector Browser permanecesse sem sessão conectada.
