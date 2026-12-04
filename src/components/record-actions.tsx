@@ -56,68 +56,6 @@ export function RecordActions({ entity, row }: { entity: string; row: Row }) {
           }}
         />
       )}
-      {entity === "stock_lots" && (
-        <>
-          <OperationForm
-            title="Movimentar estoque"
-            fields={[
-              f(
-                "kind",
-                "Operação",
-                "select:receive,reserve,release,consume_reserved,consume,discard,transfer",
-              ),
-              f("quantity", "Quantidade", "number"),
-              f(
-                "task_id",
-                "Tarefa (se aplicável)",
-                "ref:maintenance_tasks",
-                false,
-              ),
-              f(
-                "work_order_id",
-                "Ordem de serviço (se aplicável)",
-                "ref:work_orders",
-                false,
-              ),
-              f(
-                "aircraft_id",
-                "Aeronave (se aplicável)",
-                "ref:aircraft",
-                false,
-              ),
-              f(
-                "destination_id",
-                "Destino (para transferência)",
-                "ref:locations",
-                false,
-              ),
-              f(
-                "reservation_id",
-                "Reserva (para liberar ou consumir)",
-                "ref:stock_reservations",
-                false,
-              ),
-            ]}
-            command={{ action: "stock", data: { lot_id: row.id } }}
-          />
-          <OperationForm
-            title="Conferir condição / documentação"
-            variant="outline"
-            fields={[
-              f(
-                "condition",
-                "Condição registrada",
-                "select:pending,serviceable,unserviceable,quarantine,scrap",
-              ),
-              f("documentation", "Documentação", "select:pending,complete"),
-            ]}
-            command={{
-              action: "stock",
-              data: { lot_id: row.id, kind: "verify", quantity: 1 },
-            }}
-          />
-        </>
-      )}
       {entity === "part_instances" && (
         <>
           <OperationForm

@@ -111,6 +111,11 @@ export async function action(
   status = 200,
   entity?: string,
 ) {
+  if (kind === "stock" && data.kind === "verify" && data.version === undefined)
+    data = {
+      ...data,
+      version: (await row("stock_lots", String(data.lot_id))).version,
+    };
   if (kind === "import_rows" && !data.source_id) {
     const rows = data.rows as Record<string, unknown>[];
     const keys = Object.keys(rows[0]);

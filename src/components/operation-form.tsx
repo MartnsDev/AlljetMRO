@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Dialog,
@@ -26,7 +26,11 @@ function RefSelect({
   const [selected, setSelected] = useState(String(value ?? ""));
   useEffect(() => {
     let alive = true;
-    fetch("/api/options/" + field.type.slice(4))
+    fetch(
+      "/api/options/" +
+        field.type.slice(4) +
+        (field.activeOnly ? "?active=true" : ""),
+    )
       .then(async (r) => {
         if (!r.ok) throw Error();
         const b = await r.json();
@@ -38,7 +42,7 @@ function RefSelect({
     return () => {
       alive = false;
     };
-  }, [field.type]);
+  }, [field.type, field.activeOnly]);
   return (
     <>
       <select
@@ -169,6 +173,7 @@ export function OperationForm({
   onSuccess,
   refreshOnSuccess = true,
   execute,
+  hiddenSummaryKeys = [],
 }: {
   title: string;
   description?: string;
@@ -187,13 +192,16 @@ export function OperationForm({
     operation_id: string;
     confirmation_id: string;
   }) => Promise<void>;
+  hiddenSummaryKeys?: string[];
 }) {
   const router = useRouter();
   const operationRefresh = useOperationRefresh();
   const formId = useId();
+  const inFlight = useRef(false);
   const [draft, setDraft] = useState<Record<string, unknown>>(initial);
   const [openedCommand, setOpenedCommand] = useState(command);
   const [draftReason, setDraftReason] = useState("");
+  const [reviewLabels, setReviewLabels] = useState<Record<string, string>>({});
   const [open, setOpen] = useState(false),
     [pending, setPending] = useState<{
       command: Command;
@@ -213,12 +221,15 @@ export function OperationForm({
       .catch((e) => setError(e.message));
   }, [open]);
   async function submit(form: HTMLFormElement) {
+    if (inFlight.current || !pending) return;
+    inFlight.current = true;
     setBusy(true);
     setError("");
     const f = new FormData(form);
     try {
       let saved: unknown;
       const r = await fetch("/api/confirm", {
+        signal: AbortSignal.timeout(20000),
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -233,6 +244,7 @@ export function OperationForm({
         await execute({ ...pending!, confirmation_id: b.confirmation_id });
       } else {
         const result = await fetch("/api/operations", {
+          signal: AbortSignal.timeout(20000),
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -252,8 +264,17 @@ export function OperationForm({
         else router.refresh();
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Falha na operação");
+      setError(
+        e instanceof TypeError ||
+          (e instanceof Error &&
+            ["TimeoutError", "AbortError"].includes(e.name))
+          ? "A resposta não chegou. Confira o histórico ou tente confirmar novamente."
+          : e instanceof Error
+            ? e.message
+            : "Falha na operação",
+      );
     } finally {
+      inFlight.current = false;
       setBusy(false);
     }
   }
@@ -298,12 +319,14 @@ export function OperationForm({
                 <strong>{title}</strong>
                 <p>{pending.command.reason}</p>
                 <dl>
-                  {Object.entries(pending.command.data ?? {}).map(([k, v]) => (
-                    <div key={k}>
-                      <dt>{fields.find((f) => f.key === k)?.label ?? k}</dt>
-                      <dd>{label(v)}</dd>
-                    </div>
-                  ))}
+                  {Object.entries(pending.command.data ?? {})
+                    .filter(([k]) => !hiddenSummaryKeys.includes(k))
+                    .map(([k, v]) => (
+                      <div key={k}>
+                        <dt>{fields.find((f) => f.key === k)?.label ?? k}</dt>
+                        <dd>{reviewLabels[k] || label(v)}</dd>
+                      </div>
+                    ))}
                 </dl>
               </div>
               <div>
@@ -366,6 +389,23 @@ export function OperationForm({
                 setError("");
                 const f = new FormData(e.currentTarget);
                 const values = valuesFromForm(fields, f);
+                setReviewLabels(
+                  Object.fromEntries(
+                    fields
+                      .filter((field) => field.type.startsWith("ref:"))
+                      .map((field) => {
+                        const element = e.currentTarget.elements.namedItem(
+                          field.key,
+                        );
+                        return [
+                          field.key,
+                          element instanceof HTMLSelectElement
+                            ? element.selectedOptions[0]?.textContent || ""
+                            : "",
+                        ];
+                      }),
+                  ),
+                );
                 setDraft(values);
                 setDraftReason(String(f.get("reason")));
                 setPending({

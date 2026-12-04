@@ -4,6 +4,7 @@ export type Field = {
   label: string;
   type: string;
   required: boolean;
+  activeOnly?: boolean;
 };
 export type Resource = {
   title: string;
@@ -1018,6 +1019,7 @@ export const statusLabels: Record<string, string> = {
   consume: "Consumo",
   discard: "Baixa / descarte",
   transfer: "Transferência",
+  transfer_in: "Recebimento de transferência",
   install: "Instalação registrada",
   remove: "Remoção registrada",
   create: "Somente criar",

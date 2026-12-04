@@ -6,7 +6,7 @@ import { resources, label } from "@/lib/domain/resources";
 import { list, referenceLabels } from "@/lib/server/queries";
 import { RecordCreate } from "@/components/record-create";
 import { db } from "@/lib/server/db";
-import { dateBR, dayKeySP } from "@/lib/utils";
+import { dateBR } from "@/lib/utils";
 export default async function Records({
   params,
   searchParams,
@@ -275,14 +275,7 @@ export default async function Records({
                       <>
                         <td>{String(row.quantity)}</td>
                         <td>{String(row.reserved)}</td>
-                        <td>
-                          {row.condition === "serviceable" &&
-                          row.documentation === "complete" &&
-                          (!row.expires_at ||
-                            String(row.expires_at) >= dayKeySP())
-                            ? Number(row.quantity) - Number(row.reserved)
-                            : 0}
-                        </td>
+                        <td>{Number(row.available_quantity)}</td>
                       </>
                     )}
                     <td className="muted nowrap">

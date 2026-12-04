@@ -1,6 +1,7 @@
 import "server-only";
 import { session } from "./auth";
 import { db } from "./db";
+import { stockAvailability } from "@/lib/domain/stock";
 import { resources } from "@/lib/domain/resources";
 export type Row = Record<string, unknown> & { id: string; version?: number };
 export async function list(
@@ -49,7 +50,48 @@ export async function list(
     query = query.eq("status", status);
   const { data, error, count } = await query;
   if (error) throw error;
-  return { rows: (data ?? []) as Row[], count: count ?? 0 };
+  const rows = (data ?? []) as Row[];
+  if (entity === "stock_lots" && rows.length) {
+    const client = db();
+    const [locations, catalogs] = await Promise.all([
+      client
+        .from("locations")
+        .select("id,active,archived_at")
+        .in("id", [...new Set(rows.map((row) => String(row.location_id)))]),
+      client
+        .from("part_catalog")
+        .select("id,archived_at")
+        .in("id", [...new Set(rows.map((row) => String(row.catalog_id)))]),
+    ]);
+    if (locations.error) throw locations.error;
+    if (catalogs.error) throw catalogs.error;
+    const activeLocations = new Set(
+      (locations.data ?? [])
+        .filter((row) => row.active && !row.archived_at)
+        .map((row) => row.id),
+    );
+    const activeCatalogs = new Set(
+      (catalogs.data ?? [])
+        .filter((row) => !row.archived_at)
+        .map((row) => row.id),
+    );
+    for (const row of rows)
+      row.available_quantity = stockAvailability(
+        {
+          quantity: row.quantity,
+          reserved: row.reserved,
+          condition: row.condition,
+          documentation: row.documentation,
+          expires_at: row.expires_at,
+          archived_at: row.archived_at,
+        },
+        {
+          locationActive: activeLocations.has(row.location_id),
+          catalogActive: activeCatalogs.has(row.catalog_id),
+        },
+      ).available;
+  }
+  return { rows, count: count ?? 0 };
 }
 export async function get(entity: string, id: string) {
   await session();
@@ -62,7 +104,7 @@ export async function get(entity: string, id: string) {
   if (error) throw new Error("NOT_FOUND");
   return data as Row;
 }
-export async function options(entity: string) {
+export async function options(entity: string, activeOnly = false) {
   await session();
   if (entity !== "mechanics" && !resources[entity])
     throw new Error("NOT_FOUND");
@@ -71,6 +113,7 @@ export async function options(entity: string) {
     .select("*")
     .order("created_at", { ascending: false })
     .limit(200);
+  if (entity === "locations" && activeOnly) query = query.eq("active", true);
   if (entity === "mechanics") query = query.eq("active", true);
   else if (entity !== "audit_events") query = query.is("archived_at", null);
   const { data, error } = await query;

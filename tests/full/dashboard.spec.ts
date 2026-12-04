@@ -288,9 +288,8 @@ test("stock receipt updates quantity and verification allows consumption", async
   page,
 }) => {
   await page.goto("/records/stock_lots/" + f.lot.id);
-  await page.getByRole("button", { name: "Movimentar estoque" }).click();
+  await page.getByRole("button", { name: "Registrar entrada" }).click();
   let dialog = page.getByRole("dialog");
-  await dialog.locator('select[name="kind"]').selectOption("receive");
   await dialog.locator('input[name="quantity"]').fill("10");
   await confirm(dialog);
   await page
@@ -300,9 +299,8 @@ test("stock receipt updates quantity and verification allows consumption", async
   await dialog.getByLabel("Condição registrada").selectOption("serviceable");
   await dialog.locator('select[name="documentation"]').selectOption("complete");
   await confirm(dialog);
-  await page.getByRole("button", { name: "Movimentar estoque" }).click();
+  await page.getByRole("button", { name: "Consumir saldo livre" }).click();
   dialog = page.getByRole("dialog");
-  await dialog.locator('select[name="kind"]').selectOption("consume");
   await dialog.locator('input[name="quantity"]').fill("2");
   await confirm(dialog);
   await expect(page.locator(".timeline")).toContainText(

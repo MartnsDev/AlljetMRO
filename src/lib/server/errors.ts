@@ -65,6 +65,26 @@ export async function failure(error: unknown) {
       409,
       "Item indisponível ou com condição/documentação pendente.",
     ],
+    STOCK_CHANGED: [
+      409,
+      "O lote mudou depois da abertura da tela. Atualize a ficha e confira o recebimento antes de liberar o material.",
+    ],
+    STOCK_REFERENCE_INVALID: [
+      409,
+      "O catálogo, local ou vínculo informado está arquivado ou indisponível. Atualize a ficha.",
+    ],
+    STOCK_RESERVATION_CHANGED: [
+      409,
+      "A reserva não está mais ativa neste lote ou sua quantidade não confere. Atualize a ficha.",
+    ],
+    STOCK_DESTINATION_CONFLICT: [
+      409,
+      "O lote no destino possui identificação, procedência, condição ou datas diferentes. Confira os dois lotes antes de transferir.",
+    ],
+    STOCK_BALANCE_INVALID: [
+      409,
+      "O lote possui saldo inválido e exige conferência antes de movimentar.",
+    ],
     INSUFFICIENT_STOCK: [409, "Saldo disponível insuficiente."],
     INVALID_SCAN: [
       400,

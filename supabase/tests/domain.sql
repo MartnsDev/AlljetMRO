@@ -23,8 +23,8 @@ select tests.create('tools',jsonb_build_object('name','Corrida TESTE','code','TE
 select tests.create('tools',jsonb_build_object('name','Calibrável TESTE','code','TEST-CAL','location_id',tests.id('location'),'calibration_required',true),'cal_tool');
 select tests.call(jsonb_build_object('action','stock','data',jsonb_build_object('lot_id',tests.id('lot'),'kind','receive','quantity',10),'reason','Recebimento TESTE'));
 select tests.call(jsonb_build_object('action','stock','data',jsonb_build_object('lot_id',tests.id('race_lot'),'kind','receive','quantity',10),'reason','Recebimento TESTE'));
-select tests.call(jsonb_build_object('action','stock','data',jsonb_build_object('lot_id',tests.id('lot'),'kind','verify','quantity',1,'condition','serviceable','documentation','complete'),'reason','Conferência TESTE'));
-select tests.call(jsonb_build_object('action','stock','data',jsonb_build_object('lot_id',tests.id('race_lot'),'kind','verify','quantity',1,'condition','serviceable','documentation','complete'),'reason','Conferência TESTE'));
+select tests.call(jsonb_build_object('action','stock','data',jsonb_build_object('lot_id',tests.id('lot'),'kind','verify','version',(select version from public.stock_lots where id=tests.id('lot')),'quantity',1,'condition','serviceable','documentation','complete'),'reason','Conferência TESTE'));
+select tests.call(jsonb_build_object('action','stock','data',jsonb_build_object('lot_id',tests.id('race_lot'),'kind','verify','version',(select version from public.stock_lots where id=tests.id('race_lot')),'quantity',1,'condition','serviceable','documentation','complete'),'reason','Conferência TESTE'));
 select tests.call(jsonb_build_object('action','stock','data',jsonb_build_object('lot_id',tests.id('lot'),'kind','reserve','quantity',3),'reason','Reserva TESTE'));
 select tests.assert((select quantity=10 and reserved=3 from public.stock_lots where id=tests.id('lot')),'reservation preserves physical quantity');
 do $$begin

@@ -11,6 +11,8 @@ import { RecordActions } from "@/components/record-actions";
 import { PartDocumentCapture } from "@/components/part-document-capture";
 import { DocumentUpload } from "@/components/document-upload";
 import { PrivatePhoto } from "@/components/private-photo";
+import { StockActions } from "@/components/stock-actions";
+import { stockContext } from "@/lib/server/stock";
 import { KitActions } from "@/components/kit-actions";
 export default async function Detail({
   params,
@@ -69,6 +71,7 @@ export default async function Detail({
     if (error) throw error;
     partNumber = data?.part_number || "";
   }
+  const stock = entity === "stock_lots" ? await stockContext(row) : undefined;
   return (
     <>
       <div className="breadcrumb">
@@ -93,6 +96,7 @@ export default async function Detail({
         </p>
       </div>
       <RecordActions entity={entity} row={row} />
+      {stock && <StockActions lot={row} context={stock} />}
       {entity === "part_instances" && (
         <PartDocumentCapture
           key={id}

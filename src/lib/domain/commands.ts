@@ -16,6 +16,7 @@ const definitions: Record<string, z.ZodType> = {
   stock: z
     .object({
       lot_id: id,
+      version: z.number().int().positive().optional(),
       task_id: optionalId,
       work_order_id: optionalId,
       aircraft_id: optionalId,
@@ -45,6 +46,22 @@ const definitions: Record<string, z.ZodType> = {
     })
     .strict()
     .superRefine((d, ctx) => {
+      const issue = (message: string) =>
+        ctx.addIssue({ code: "custom", message });
+      if (d.kind === "verify" && !d.version)
+        issue("A versão do lote deve ser conferida antes da verificação.");
+      if (d.kind === "transfer" && !d.destination_id)
+        issue("Selecione o destino da transferência.");
+      if (d.kind !== "transfer" && d.destination_id)
+        issue("Destino permitido somente em transferência.");
+      if (["release", "consume_reserved"].includes(d.kind) && !d.reservation_id)
+        issue("Escolha a reserva deste lote.");
+      if (!["release", "consume_reserved"].includes(d.kind) && d.reservation_id)
+        issue("Reserva permitida somente em liberação ou consumo de reserva.");
+      if (d.kind !== "verify" && (d.condition || d.documentation))
+        issue(
+          "Condição e documentação devem ser conferidas em operação própria.",
+        );
       if (d.kind === "verify" && (!d.condition || !d.documentation))
         ctx.addIssue({
           code: "custom",
