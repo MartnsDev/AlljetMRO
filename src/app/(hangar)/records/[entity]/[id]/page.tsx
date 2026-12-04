@@ -70,15 +70,17 @@ export default async function Detail({
     created_at: string;
     scan_status?: string;
   }>;
-  let partNumber = "";
+  let partNumber = "",
+    manufacturer = "";
   if (entity === "part_instances" && row.catalog_id) {
     const { data, error } = await db()
       .from("part_catalog")
-      .select("part_number")
+      .select("part_number,manufacturer")
       .eq("id", row.catalog_id)
       .maybeSingle();
     if (error) throw error;
     partNumber = data?.part_number || "";
+    manufacturer = data?.manufacturer || "";
   }
   const stock = entity === "stock_lots" ? await stockContext(row) : undefined;
   return (
@@ -110,11 +112,20 @@ export default async function Detail({
         <InventoryPanel count={row} query={await searchParams} />
       )}
       {entity === "physical_count_items" && <InventoryItemPanel item={row} />}
+      {entity === "document_links" && resources[String(row.entity)] && (
+        <Link
+          className="button outline"
+          href={`/records/${row.entity}/${row.entity_id}`}
+        >
+          Ver ficha vinculada
+        </Link>
+      )}
       {entity === "part_instances" && (
         <PartDocumentCapture
           key={id}
           partId={id}
           partNumber={partNumber}
+          manufacturer={manufacturer}
           serialNumber={String(row.serial_number || "")}
           uploadsReady={hardened}
         />

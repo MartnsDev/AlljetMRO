@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { partIdentifier } from "./part-identity";
 export type Field = {
   key: string;
   label: string;
@@ -933,7 +934,12 @@ export function resourceSchema(resource: string) {
   const shape: Record<string, z.ZodType> = {};
   for (const f of meta.fields) {
     let s: z.ZodType;
-    if (f.type.startsWith("ref:") || f.type === "uuid") s = z.uuid();
+    if (
+      (resource === "part_catalog" && f.key === "part_number") ||
+      (resource === "part_instances" && f.key === "serial_number")
+    )
+      s = partIdentifier;
+    else if (f.type.startsWith("ref:") || f.type === "uuid") s = z.uuid();
     else if (f.type.startsWith("select:"))
       s = z.enum(f.type.slice(7).split(",") as [string, ...string[]]);
     else if (f.type === "number") s = z.number().finite().min(0).max(1e12);

@@ -120,9 +120,17 @@ export async function options(entity: string, activeOnly = false) {
   if (error) throw error;
   return (data ?? []).map((r) => ({
     id: String(r.id),
-    label: String(
-      r.name ?? r.registration ?? r.code ?? r.serial_number ?? r.number ?? r.id,
-    ),
+    label:
+      entity === "part_catalog"
+        ? `${r.part_number} · ${r.name} · ${r.manufacturer || "Fabricante não informado"}`
+        : String(
+            r.name ??
+              r.registration ??
+              r.code ??
+              r.serial_number ??
+              r.number ??
+              r.id,
+          ),
   }));
 }
 
@@ -154,14 +162,16 @@ export async function referenceLabels(
         labels[f.key] = Object.fromEntries(
           (data ?? []).map((r) => [
             r.id,
-            String(
-              r.name ??
-                r.registration ??
-                r.code ??
-                r.serial_number ??
-                r.number ??
-                r.id,
-            ),
+            target === "part_catalog"
+              ? `${r.part_number} · ${r.name} · ${r.manufacturer || "Fabricante não informado"}`
+              : String(
+                  r.name ??
+                    r.registration ??
+                    r.code ??
+                    r.serial_number ??
+                    r.number ??
+                    r.id,
+                ),
           ]),
         );
       }),

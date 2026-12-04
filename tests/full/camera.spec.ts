@@ -372,10 +372,7 @@ test("real local OCR prefills the exact catalog and serial and preserves its pho
     .getByRole("combobox", { name: "Localização", exact: true })
     .selectOption(f.location.id);
   const created = await confirm(page);
-  await page
-    .locator(`a[href="/records/part_instances/${created.id}"]`)
-    .first()
-    .click();
+  await expect(page).toHaveURL("/records/part_instances/" + created.id);
   await page
     .getByRole("button", {
       name: "Cadastrar documento desta peça",
@@ -430,7 +427,7 @@ test("a new PN can be created before its serialized unit without losing the revi
       new URLSearchParams({ part_number: pn, serial_number: sn }),
   );
   await page
-    .getByRole("link", { name: "cadastre primeiro o Part Number", exact: true })
+    .getByRole("link", { name: "Cadastrar o Part Number", exact: true })
     .click();
   await expect(
     page.getByRole("heading", { name: "Peças e componentes", exact: true }),
@@ -445,7 +442,12 @@ test("a new PN can be created before its serialized unit without losing the revi
   await dialog
     .getByRole("textbox", { name: "Descrição", exact: true })
     .fill("Componente de ensaio isolado");
+  const correctedPN = pn + "-REVIEWED";
+  await dialog
+    .getByRole("textbox", { name: "Part Number", exact: true })
+    .fill(correctedPN);
   const catalog = await confirm(page);
+  await expect(page).toHaveURL(new RegExp(encodeURIComponent(correctedPN)));
   await expect(page).toHaveURL(/\/records\/part_instances\?/);
   await expect(
     page.getByRole("heading", { name: "Peças serializadas", exact: true }),

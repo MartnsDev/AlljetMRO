@@ -10,6 +10,7 @@ import { createHash } from "node:crypto";
 import { fileType, validExtension } from "@/lib/domain/files";
 export async function POST(request: Request) {
   let objectPath: string | undefined;
+  let operationAttempted = false;
   try {
     sameOrigin(request);
     const s = await session();
@@ -66,12 +67,21 @@ export async function POST(request: Request) {
       .gt("expires_at", new Date().toISOString())
       .maybeSingle();
     if (ce || !conf) throw new Error("FORBIDDEN");
+    const { data: document, error: documentError } = await db()
+      .from("documents")
+      .select("id,archived_at")
+      .eq("id", command.data.document_id)
+      .maybeSingle();
+    if (documentError) throw documentError;
+    if (!document) throw Error("NOT_FOUND");
+    if (document.archived_at) throw Error("PART_REFERENCE_INVALID");
     await rpc("reserve_upload", { p_session: s.id, p_size: bytes.length });
     objectPath = `${command.data.document_id}/${digest(p.operation_id)}/${token()}`;
     const { error: uploadError } = await db()
       .storage.from("operational-documents")
       .upload(objectPath, bytes, { contentType: mime, upsert: false });
     if (uploadError) throw uploadError;
+    operationAttempted = true;
     const result = await rpc<{ object_path: string }>("run_operation", {
       p_session: s.id,
       p_confirmation: p.confirmation_id,
@@ -82,12 +92,32 @@ export async function POST(request: Request) {
         data: { ...command.data, object_path: objectPath },
       },
     });
-    if (result.object_path !== objectPath)
-      await db().storage.from("operational-documents").remove([objectPath]);
+    const expectedPrefix = `${command.data.document_id}/${digest(p.operation_id)}/`;
+    if (
+      typeof result?.object_path !== "string" ||
+      !result.object_path.startsWith(expectedPrefix) ||
+      !/^[A-Za-z0-9_-]{43}$/.test(
+        result.object_path.slice(expectedPrefix.length),
+      )
+    )
+      throw Error("DOCUMENT_UPLOAD_UNCERTAIN");
+    if (result.object_path !== objectPath) await removeUnusedObject(objectPath);
     return NextResponse.json({ ok: true });
   } catch (e) {
-    if (objectPath)
-      await db().storage.from("operational-documents").remove([objectPath]);
-    return failure(e);
+    // A failed acknowledgement does not prove rollback. Preserve potentially committed bytes.
+    if (objectPath && !operationAttempted) await removeUnusedObject(objectPath);
+    return failure(operationAttempted ? Error("DOCUMENT_UPLOAD_UNCERTAIN") : e);
   }
+}
+
+async function removeUnusedObject(path: string) {
+  try {
+    const { error } = await db()
+      .storage.from("operational-documents")
+      .remove([path]);
+    if (!error) return;
+  } catch {
+    /* Preserve the response and keep private paths out of logs. */
+  }
+  console.warn(JSON.stringify({ event: "document_cleanup_pending" }));
 }

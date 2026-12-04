@@ -139,6 +139,23 @@ export async function failure(error: unknown) {
       "Não foi possível consultar os registros. Confira a conexão e tente novamente.",
     ],
     INVALID_OPERATION: [400, "Operação inválida. Confira os campos."],
+    PART_IDENTIFIER_CONFLICT: [
+      409,
+      "Já existe este P/N para o fabricante informado ou este número de série no catálogo. Confira a ficha existente antes de repetir.",
+    ],
+    PART_IDENTITY_IMMUTABLE: [
+      409,
+      "P/N, fabricante e série preservam a identidade e o histórico. Cadastre outra identificação em vez de alterar esta.",
+    ],
+    PART_REFERENCE_INVALID: [
+      409,
+      "O catálogo, local ou documento está arquivado ou indisponível. Atualize a ficha e confira a referência.",
+    ],
+    DOCUMENT_LINK_EXISTS: [409, "Este documento já está vinculado à ficha."],
+    DOCUMENT_UPLOAD_UNCERTAIN: [
+      503,
+      "Não foi possível confirmar o envio. Mantenha o arquivo selecionado e tente confirmar novamente; a mesma operação será conferida antes de repetir o armazenamento.",
+    ],
     NOT_FOUND: [404, "Registro não encontrado."],
     EMAIL_DISABLED: [503, "O envio de e-mail ainda não está configurado."],
   };

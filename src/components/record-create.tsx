@@ -27,16 +27,16 @@ export function RecordCreate({
       fields={fields}
       initial={initial}
       command={{ action: "create", entity }}
-      refreshOnSuccess={!continueToUnit && !openInventory}
+      refreshOnSuccess={!continueToUnit && !openInventory && entity !== "part_instances"}
       onSuccess={(saved) => {
-        if (!continueToUnit && !openInventory) return;
+        if (!continueToUnit && !openInventory && entity !== "part_instances") return;
         const id =
           saved && typeof saved === "object" && "id" in saved
             ? saved.id
             : undefined;
         if (typeof id === "string" && /^[a-f0-9-]{36}$/i.test(id)) {
-          if (openInventory) {
-            router.push("/records/physical_counts/" + id);
+          if (openInventory || entity === "part_instances") {
+            router.push(`/records/${openInventory ? "physical_counts" : "part_instances"}/${id}`);
             return;
           }
           router.push(
@@ -44,7 +44,10 @@ export function RecordCreate({
               new URLSearchParams({
                 catalog_id: id,
                 serial_number: serialNumber,
-                part_number: partNumber,
+                part_number:
+                  saved && typeof saved === "object" && "part_number" in saved
+                    ? String(saved.part_number)
+                    : partNumber,
               }),
           );
         } else router.refresh();

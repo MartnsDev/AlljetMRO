@@ -17,6 +17,7 @@ for migration in supabase/migrations/*.sql; do psql -X -q -v ON_ERROR_STOP=1 -f 
 psql -X -q -v ON_ERROR_STOP=1 -f supabase/tests/domain.sql >/dev/null
 psql -X -q -v ON_ERROR_STOP=1 -f supabase/tests/stock_integrity.sql >/dev/null
 psql -X -q -v ON_ERROR_STOP=1 -f supabase/tests/inventory.sql >/dev/null
+psql -X -q -v ON_ERROR_STOP=1 -f supabase/tests/part_identity.sql >/dev/null
 psql -X -q -v ON_ERROR_STOP=1 -f supabase/tests/security.sql >/dev/null
 # Two independent sessions race on the same tool and stock lot.
 worker() { psql -X -q -v ON_ERROR_STOP=1 -c "$1" >/dev/null 2>&1; }

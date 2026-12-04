@@ -1,6 +1,11 @@
 "use client";
 import { createContext, useContext, useEffect, useState } from "react";
-type PhotoDraft = { file: File; partNumber: string; serialNumber: string };
+type PhotoDraft = {
+  file: File;
+  partNumber: string;
+  serialNumber: string;
+  partId?: string;
+};
 const Context = createContext<{
   draft: PhotoDraft | null;
   setDraft: (value: PhotoDraft | null) => void;

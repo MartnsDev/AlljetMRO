@@ -59,6 +59,7 @@ export default defineConfig({
         "**/camera.spec.ts",
         "**/stock.spec.ts",
         "**/inventory.spec.ts",
+        "**/parts.spec.ts",
         "**/scanner.spec.ts",
       ],
       use: {
@@ -78,6 +79,7 @@ export default defineConfig({
         "**/camera.spec.ts",
         "**/stock.spec.ts",
         "**/inventory.spec.ts",
+        "**/parts.spec.ts",
         "**/scanner.spec.ts",
       ],
       use: {
@@ -92,6 +94,7 @@ export default defineConfig({
         "**/camera.spec.ts",
         "**/stock.spec.ts",
         "**/inventory.spec.ts",
+        "**/parts.spec.ts",
         "**/scanner.spec.ts",
       ],
       use: {
