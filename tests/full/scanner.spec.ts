@@ -34,9 +34,14 @@ async function manual(page: Page, value: string) {
   await page.locator('input[name="code"]').press("Enter");
 }
 async function photo(page: Page, buffer: Buffer) {
-  await page
-    .getByLabel("Ler foto da galeria", { exact: true })
-    .setInputFiles({ name: "etiqueta.png", mimeType: "image/png", buffer });
+  const gallery = page.getByLabel("Ler foto da galeria", { exact: true });
+  // setInputFiles can target a disabled input before React hydrates; wait for readiness.
+  await expect(gallery).toBeEnabled();
+  await gallery.setInputFiles({
+    name: "etiqueta.png",
+    mimeType: "image/png",
+    buffer,
+  });
 }
 for (const format of ["qrcode", "code128", "code39", "ean13", "datamatrix"]) {
   test(`scanner: decodes an actual ${format} image locally`, async ({

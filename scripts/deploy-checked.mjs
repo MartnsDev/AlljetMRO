@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { spawn, execFileSync } from "node:child_process";
 import {
   deploymentTarget,
+  deploymentRepository,
   deploymentProject,
   deploymentPin,
   deployThenVerify,
@@ -27,13 +28,7 @@ try {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
     }).trim();
-  if (
-    ![
-      "https://github.com/MartnsDev/Lavilli-MRO.git",
-      "git@github.com:MartnsDev/Lavilli-MRO.git",
-    ].includes(git(["remote", "get-url", "origin"]))
-  )
-    throw Error("Wrong repository");
+  deploymentRepository(git(["remote", "get-url", "origin"]));
   if (!verifyOnly && git(["status", "--porcelain"]))
     throw Error("Commit reviewed changes before publishing");
   const run = (command, args) =>

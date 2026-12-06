@@ -84,3 +84,14 @@ export async function deployThenVerify(
     ...(smokeOnly ? ["--smoke-only"] : []),
   ]);
 }
+
+export function deploymentRepository(remote) {
+  if (
+    ![
+      "https://github.com/MartnsDev/AlljetMRO.git",
+      "git@github.com:MartnsDev/AlljetMRO.git",
+    ].includes(remote)
+  )
+    throw Error("Wrong repository: only MartnsDev/AlljetMRO is authorized");
+  return remote;
+}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   deploymentPassed,
+  deploymentRepository,
   deploymentTarget,
   deploymentProject,
   deploymentPin,
@@ -114,4 +115,19 @@ describe("checked CLI publishing", () => {
       [process.execPath, ["scripts/verify-deployment.mjs", "--smoke-only"]],
     ]);
   });
+});
+
+it("publishes only to the explicitly authorized AlljetMRO repository", () => {
+  for (const remote of [
+    "https://github.com/MartnsDev/AlljetMRO.git",
+    "git@github.com:MartnsDev/AlljetMRO.git",
+  ])
+    expect(deploymentRepository(remote)).toBe(remote);
+  for (const remote of [
+    "https://github.com/MartnsDev/Lavilli-MRO.git",
+    "https://github.com/other/AlljetMRO.git",
+    "https://github.com/MartnsDev/AlljetMRO.git/evil",
+    "https://example.invalid/MartnsDev/AlljetMRO.git",
+  ])
+    expect(() => deploymentRepository(remote)).toThrow();
 });
