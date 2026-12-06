@@ -138,7 +138,9 @@ export function FieldInput({
             })
               .format(new Date(String(value)))
               .replace(" ", "T")
-          : String(value ?? (field.type === "number" ? 0 : ""))
+          : String(
+              value ?? (field.type === "number" && field.required ? 0 : ""),
+            )
       }
       min={field.type === "number" ? 0 : undefined}
       step={field.type === "number" ? "any" : undefined}
@@ -174,6 +176,7 @@ export function OperationForm({
   refreshOnSuccess = true,
   execute,
   hiddenSummaryKeys = [],
+  reviewData,
 }: {
   title: string;
   description?: string;
@@ -193,6 +196,7 @@ export function OperationForm({
     confirmation_id: string;
   }) => Promise<void>;
   hiddenSummaryKeys?: string[];
+  reviewData?: (data: Record<string, unknown>) => Record<string, unknown>;
 }) {
   const router = useRouter();
   const operationRefresh = useOperationRefresh();
@@ -319,7 +323,11 @@ export function OperationForm({
                 <strong>{title}</strong>
                 <p>{pending.command.reason}</p>
                 <dl>
-                  {Object.entries(pending.command.data ?? {})
+                  {Object.entries(
+                    reviewData
+                      ? reviewData(pending.command.data ?? {})
+                      : (pending.command.data ?? {}),
+                  )
                     .filter(([k]) => !hiddenSummaryKeys.includes(k))
                     .map(([k, v]) => (
                       <div key={k}>

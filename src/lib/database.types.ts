@@ -321,6 +321,183 @@ export type Database = {
         };
         Relationships: [];
       };
+      component_installations: {
+        Row: {
+          id: string;
+          created_at: string;
+          updated_at: string;
+          version: number;
+          part_id: string;
+          aircraft_id: string;
+          position: string | null;
+          position_key: string | null;
+          installed_at: string | null;
+          removed_at: string | null;
+          closed_at: string | null;
+          legacy: boolean;
+          installed_by: string | null;
+          removed_by: string | null;
+          work_order_id: string | null;
+          removal_work_order_id: string | null;
+          removal_reason: string | null;
+          removal_condition: string | null;
+          destination_id: string | null;
+          installation_snapshot: Json;
+          removal_snapshot: Json | null;
+          main_photo_id: string | null;
+        };
+        Insert: {
+          id?: string;
+          created_at?: string;
+          updated_at?: string;
+          version?: number;
+          part_id: string;
+          aircraft_id: string;
+          position?: string | null;
+          position_key?: never;
+          installed_at?: string | null;
+          removed_at?: string | null;
+          closed_at?: string | null;
+          legacy?: boolean;
+          installed_by?: string | null;
+          removed_by?: string | null;
+          work_order_id?: string | null;
+          removal_work_order_id?: string | null;
+          removal_reason?: string | null;
+          removal_condition?: string | null;
+          destination_id?: string | null;
+          installation_snapshot: Json;
+          removal_snapshot?: Json | null;
+          main_photo_id?: string | null;
+        };
+        Update: {
+          id?: string;
+          created_at?: string;
+          updated_at?: string;
+          version?: number;
+          part_id?: string;
+          aircraft_id?: string;
+          position?: string | null;
+          position_key?: never;
+          installed_at?: string | null;
+          removed_at?: string | null;
+          closed_at?: string | null;
+          legacy?: boolean;
+          installed_by?: string | null;
+          removed_by?: string | null;
+          work_order_id?: string | null;
+          removal_work_order_id?: string | null;
+          removal_reason?: string | null;
+          removal_condition?: string | null;
+          destination_id?: string | null;
+          installation_snapshot?: Json;
+          removal_snapshot?: Json | null;
+          main_photo_id?: string | null;
+        };
+        Relationships: [];
+      };
+      component_photos: {
+        Row: {
+          id: string;
+          created_at: string;
+          updated_at: string;
+          version: number;
+          part_id: string;
+          installation_id: string | null;
+          document_version_id: string;
+          mechanic_id: string;
+          caption: string;
+          kind: string;
+        };
+        Insert: {
+          id?: string;
+          created_at?: string;
+          updated_at?: string;
+          version?: number;
+          part_id: string;
+          installation_id?: string | null;
+          document_version_id: string;
+          mechanic_id: string;
+          caption: string;
+          kind: string;
+        };
+        Update: {
+          id?: string;
+          created_at?: string;
+          updated_at?: string;
+          version?: number;
+          part_id?: string;
+          installation_id?: string | null;
+          document_version_id?: string;
+          mechanic_id?: string;
+          caption?: string;
+          kind?: string;
+        };
+        Relationships: [];
+      };
+      component_profiles: {
+        Row: {
+          id: string;
+          created_at: string;
+          updated_at: string;
+          version: number;
+          name: string | null;
+          description: string | null;
+          internal_code: string | null;
+          model: string | null;
+          category: string | null;
+          ata: string | null;
+          system: string | null;
+          subsystem: string | null;
+          notes: string | null;
+          hours: number | null;
+          cycles: number | null;
+          expires_at: string | null;
+          life_limit: string | null;
+          evidence_document_id: string | null;
+        };
+        Insert: {
+          id: string;
+          created_at?: string;
+          updated_at?: string;
+          version?: number;
+          name?: string | null;
+          description?: string | null;
+          internal_code?: string | null;
+          model?: string | null;
+          category?: string | null;
+          ata?: string | null;
+          system?: string | null;
+          subsystem?: string | null;
+          notes?: string | null;
+          hours?: number | null;
+          cycles?: number | null;
+          expires_at?: string | null;
+          life_limit?: string | null;
+          evidence_document_id?: string | null;
+        };
+        Update: {
+          id?: string;
+          created_at?: string;
+          updated_at?: string;
+          version?: number;
+          name?: string | null;
+          description?: string | null;
+          internal_code?: string | null;
+          model?: string | null;
+          category?: string | null;
+          ata?: string | null;
+          system?: string | null;
+          subsystem?: string | null;
+          notes?: string | null;
+          hours?: number | null;
+          cycles?: number | null;
+          expires_at?: string | null;
+          life_limit?: string | null;
+          evidence_document_id?: string | null;
+        };
+        Relationships: [];
+      };
       confirmations: {
         Row: {
           id: string;
@@ -1095,6 +1272,7 @@ export type Database = {
           expected: number;
           counted: number;
           reconciled: boolean;
+          lot_version: number | null;
         };
         Insert: {
           id?: string;
@@ -1107,6 +1285,7 @@ export type Database = {
           expected: number;
           counted: number;
           reconciled?: boolean;
+          lot_version?: number | null;
         };
         Update: {
           id?: string;
@@ -1119,6 +1298,7 @@ export type Database = {
           expected?: number;
           counted?: number;
           reconciled?: boolean;
+          lot_version?: number | null;
         };
         Relationships: [];
       };

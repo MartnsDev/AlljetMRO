@@ -138,6 +138,26 @@ export async function failure(error: unknown) {
       503,
       "Não foi possível consultar os registros. Confira a conexão e tente novamente.",
     ],
+    COMPONENT_POSITION_REQUIRED: [
+      400,
+      "Informe uma posição de instalação válida.",
+    ],
+    COMPONENT_POSITION_OCCUPIED: [
+      409,
+      "A posição já possui um componente instalado. Use Substituir componente.",
+    ],
+    COMPONENT_REMOVE_FIRST: [
+      409,
+      "Registre a remoção antes de mudar a aeronave ou posição.",
+    ],
+    COMPONENT_WORK_ORDER: [
+      409,
+      "A ordem de serviço deve estar aberta e pertencer à aeronave.",
+    ],
+    COMPONENT_EVIDENCE: [
+      409,
+      "Vincule à peça o documento que comprova os dados técnicos.",
+    ],
     INVALID_OPERATION: [400, "Operação inválida. Confira os campos."],
     PART_IDENTIFIER_CONFLICT: [
       409,

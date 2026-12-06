@@ -7,7 +7,8 @@ const config: NextConfig = {
   distDir: process.env.NEXT_BUILD_DIR || ".next",
   devIndicators: false,
   experimental: { useTypeScriptCli: false },
-  serverExternalPackages: ["@node-rs/argon2"],
+  // ExcelJS uses Node streams and lazy optional ZIP adapters.
+  serverExternalPackages: ["@node-rs/argon2", "exceljs"],
   async headers() {
     return [
       {

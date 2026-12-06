@@ -1,3 +1,5 @@
+import { ComponentList } from "@/components/component-list";
+import { ComponentPanel } from "@/components/component-panel";
 import { labelEntities, type LabelEntity } from "@/lib/domain/scan";
 import { toolCustody } from "@/lib/server/tool-custody";
 import { RelatedRecords } from "@/components/related-records";
@@ -25,6 +27,13 @@ export default async function Detail({
 }: {
   params: Promise<{ entity: string; id: string }>;
   searchParams: Promise<{
+    q?: string;
+    state?: string;
+    page?: string;
+    view?: string;
+    group?: string;
+    history_page?: string;
+    install_aircraft?: string;
     lots_page?: string | string[];
     items_page?: string | string[];
   }>;
@@ -108,6 +117,20 @@ export default async function Detail({
           Identificador {id} · versão {row.version ?? 1}
         </p>
       </div>
+      {entity === "aircraft" && (
+        <ComponentList aircraft={id} query={await searchParams} />
+      )}
+      {entity === "part_instances" && (
+        <ComponentPanel
+          unit={row}
+          suggestedAircraft={
+            z.uuid().safeParse((await searchParams).install_aircraft).success
+              ? (await searchParams).install_aircraft
+              : undefined
+          }
+          page={Number((await searchParams).history_page) || 1}
+        />
+      )}
       <RecordActions entity={entity} row={row} custody={custody} />
       {stock && <StockActions lot={row} context={stock} />}
       {entity === "physical_counts" && (

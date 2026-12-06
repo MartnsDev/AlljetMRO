@@ -13,11 +13,16 @@ trap 'dropdb --if-exists "$restore_database"; dropdb --if-exists "$PGDATABASE"; 
 psql -X -q -v ON_ERROR_STOP=1 -c "do \$\$begin if not exists(select from pg_roles where rolname='anon') then create role anon; end if; if not exists(select from pg_roles where rolname='authenticated') then create role authenticated; end if; if not exists(select from pg_roles where rolname='service_role') then create role service_role bypassrls; end if; end\$\$;"
 # A Storage catalog stub validates bucket SQL only; it does not emulate Supabase Storage/RLS.
 psql -X -q -v ON_ERROR_STOP=1 -c 'create schema storage; create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);'
-for migration in supabase/migrations/*.sql; do psql -X -q -v ON_ERROR_STOP=1 -f "$migration"; done
+for migration in supabase/migrations/*.sql; do
+  if [[ "$migration" == *installed_components.sql ]]; then psql -X -q -v ON_ERROR_STOP=1 -f supabase/tests/components_upgrade_seed.sql >/dev/null; fi
+  psql -X -q -v ON_ERROR_STOP=1 -f "$migration"
+done
 psql -X -q -v ON_ERROR_STOP=1 -f supabase/tests/domain.sql >/dev/null
 psql -X -q -v ON_ERROR_STOP=1 -f supabase/tests/stock_integrity.sql >/dev/null
 psql -X -q -v ON_ERROR_STOP=1 -f supabase/tests/inventory.sql >/dev/null
 psql -X -q -v ON_ERROR_STOP=1 -f supabase/tests/part_identity.sql >/dev/null
+psql -X -q -v ON_ERROR_STOP=1 -f supabase/tests/components.sql >/dev/null
+psql -X -q -v ON_ERROR_STOP=1 -f supabase/tests/components_upgrade.sql >/dev/null
 psql -X -q -v ON_ERROR_STOP=1 -f supabase/tests/security.sql >/dev/null
 # Two independent sessions race on the same tool and stock lot.
 worker() { psql -X -q -v ON_ERROR_STOP=1 -c "$1" >/dev/null 2>&1; }
@@ -49,9 +54,26 @@ wait "$a"; ra=$?; wait "$b"; rb=$?
 if [[ $((ra+rb)) -eq 0 || ( "$ra" != 0 && "$rb" != 0 ) ]]; then echo 'Inventory recount/reconcile race failed'; exit 1; fi
 set -e
 psql -X -q -v ON_ERROR_STOP=1 -c "select tests.assert(not exists(select 1 from public.physical_counts c join public.physical_count_items i on i.count_id=c.id where c.id=tests.id('inventory-race-close') and c.status='closed' and not i.reconciled),'closing cannot leave a pending count');select tests.assert((select (i.reconciled and i.counted=8 and l.quantity=8) or (not i.reconciled and i.counted=7 and l.quantity=10) from public.physical_count_items i join public.stock_lots l on l.id=i.lot_id where i.id=tests.id('inventory-race-recount-item')),'concurrent recount cannot change the values actually reconciled');"
+# Two independent serials compete for the same aircraft position.
+set +e
+worker "select tests.comp('component_install',tests.comp_base('component-c')||jsonb_build_object('aircraft_id',tests.id('aircraft'),'position','RACE-POSITION','installed_at',current_date));" & a=$!
+worker "select tests.comp('component_install',tests.comp_base('component-race')||jsonb_build_object('aircraft_id',tests.id('aircraft'),'position',' race-position ','installed_at',current_date));" & b=$!
+wait "$a"; ra=$?; wait "$b"; rb=$?
+if [[ $((ra+rb)) -eq 0 || ( "$ra" != 0 && "$rb" != 0 ) ]]; then echo 'Component position race failed'; exit 1; fi
+set -e
+psql -X -q -v ON_ERROR_STOP=1 -c "select tests.assert((select count(*)=1 from public.component_installations where position_key='race-position' and closed_at is null),'one installed component per position under concurrent requests');"
+# The second replacement must fail if another operator already swapped the old unit.
+psql -X -q -v ON_ERROR_STOP=1 -f supabase/tests/components_races.sql >/dev/null
+set +e
+worker "select tests.call(command) from tests.component_commands where name='A';" & a=$!
+worker "select tests.call(command) from tests.component_commands where name='B';" & b=$!
+wait "$a"; ra=$?; wait "$b"; rb=$?
+if [[ $((ra+rb)) -eq 0 || ( "$ra" != 0 && "$rb" != 0 ) ]]; then echo 'Component replacement race failed'; exit 1; fi
+set -e
+psql -X -q -v ON_ERROR_STOP=1 -c "select tests.assert((select count(*)=1 from public.component_installations where position_key='race-position' and closed_at is null),'one replacement wins without partial stock movement');select tests.assert((select count(*)=2 from public.component_installations where position_key='race-position'),'concurrent substitutions retain one old and one new installation');"
 pg_dump --format=custom --no-owner --schema=public --schema=private_security --file="$backup_file"
 createdb "$restore_database"
 PGDATABASE="$restore_database" psql -X -q -v ON_ERROR_STOP=1 -c "drop schema public;"
 PGDATABASE="$restore_database" pg_restore --dbname="$restore_database" --no-owner --exit-on-error "$backup_file"
 PGDATABASE="$restore_database" psql -X -q -v ON_ERROR_STOP=1 -c "do \$\$begin if not exists(select 1 from public.stock_lots where quantity=3) then raise exception 'Restore validation failed';end if;if has_function_privilege('anon','public.run_operation(uuid,uuid,uuid,text,jsonb)','EXECUTE') then raise exception 'Restore grants validation failed';end if;end\$\$;"
-echo 'PASS: migrations, permissions, business rules, rollback, 5 concurrent races and database dump/restore.'
+echo 'PASS: migrations, permissions, business rules, rollback, 7 concurrent races and database dump/restore.'

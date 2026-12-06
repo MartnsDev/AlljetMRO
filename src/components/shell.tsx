@@ -37,6 +37,7 @@ const nav = [
     href: "/records/part_catalog",
     icon: Package,
   },
+  { label: "Componentes Instalados", href: "/components", icon: Package },
   { label: "Estoque e lotes", href: "/records/stock_lots", icon: Package },
   { label: "Localizações", href: "/records/locations", icon: MapPin },
   { label: "Ferramentas e kits", href: "/records/tools", icon: Wrench },

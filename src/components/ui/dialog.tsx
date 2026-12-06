@@ -6,13 +6,19 @@ export const Dialog = Primitive.Root;
 export const DialogTrigger = Primitive.Trigger;
 export const DialogTitle = Primitive.Title;
 export const DialogDescription = Primitive.Description;
-export function DialogContent({ children }: { children: React.ReactNode }) {
+export function DialogContent({
+  children,
+  className = "",
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
   const opener = useRef<HTMLElement | null>(null);
   return (
     <Primitive.Portal>
       <Primitive.Overlay className="dialog-overlay" />
       <Primitive.Content
-        className="dialog-content"
+        className={`dialog-content ${className}`}
         onOpenAutoFocus={() => {
           opener.current = document.activeElement as HTMLElement;
         }}

@@ -4,12 +4,11 @@ import { ArrowUpRight, Filter, PackageOpen } from "lucide-react";
 import { resources, label } from "@/lib/domain/resources";
 import { list, referenceLabels } from "@/lib/server/queries";
 import { RecordCreate } from "@/components/record-create";
-import { db } from "@/lib/server/db";
 import { session } from "@/lib/server/auth";
 import { readPartQuery, type PartIdentity } from "@/lib/domain/part-identity";
 import { findPartIdentity } from "@/lib/server/part-identity";
 import { PartIdentityResults } from "@/components/part-identity-results";
-import { dateBR, dayKeySP } from "@/lib/utils";
+import { dateBR } from "@/lib/utils";
 export default async function Records({
   params,
   searchParams,

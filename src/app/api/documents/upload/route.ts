@@ -1,3 +1,4 @@
+import { validateComponentImage } from "@/lib/server/component-image";
 import { formBody } from "@/lib/server/request";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -31,7 +32,7 @@ export async function POST(request: Request) {
       .strict()
       .parse(JSON.parse(String(form.get("payload"))));
     const command = parseCommand(p.command);
-    if (command.action !== "document_version")
+    if (!["document_version", "component_photo"].includes(command.action))
       throw new Error("INVALID_OPERATION");
     const bytes = Buffer.from(await file.arrayBuffer()),
       mime = fileType(bytes);
@@ -44,6 +45,8 @@ export async function POST(request: Request) {
       command.data?.size_bytes !== bytes.length
     )
       throw new Error("INVALID_OPERATION");
+    if (command.action === "component_photo")
+      await validateComponentImage(bytes);
     const hash = operationHash({ operation_id: p.operation_id, command });
     // A retried upload must acknowledge the committed version, without uploading again.
     const { data: previous, error: previousError } = await db()
@@ -67,14 +70,36 @@ export async function POST(request: Request) {
       .gt("expires_at", new Date().toISOString())
       .maybeSingle();
     if (ce || !conf) throw new Error("FORBIDDEN");
-    const { data: document, error: documentError } = await db()
-      .from("documents")
-      .select("id,archived_at")
-      .eq("id", command.data.document_id)
-      .maybeSingle();
-    if (documentError) throw documentError;
-    if (!document) throw Error("NOT_FOUND");
-    if (document.archived_at) throw Error("PART_REFERENCE_INVALID");
+    if (command.action === "document_version") {
+      const { data: document, error: documentError } = await db()
+        .from("documents")
+        .select("id,archived_at")
+        .eq("id", command.data.document_id)
+        .maybeSingle();
+      if (documentError) throw documentError;
+      if (!document) throw Error("NOT_FOUND");
+      if (document.archived_at) throw Error("PART_REFERENCE_INVALID");
+    }
+    if (command.action === "component_photo") {
+      const unit = await db()
+        .from("part_instances")
+        .select("id,version,archived_at")
+        .eq("id", command.data.part_id)
+        .maybeSingle();
+      if (unit.error) throw unit.error;
+      if (!unit.data) throw Error("NOT_FOUND");
+      if (unit.data.archived_at || unit.data.version !== command.data.version)
+        throw Error("CONFLICT");
+      const episode = await db()
+        .from("component_installations")
+        .select("id")
+        .eq("part_id", unit.data.id)
+        .is("closed_at", null)
+        .maybeSingle();
+      if (episode.error) throw episode.error;
+      if ((episode.data?.id || null) !== (command.data.installation_id || null))
+        throw Error("CONFLICT");
+    }
     await rpc("reserve_upload", { p_session: s.id, p_size: bytes.length });
     objectPath = `${command.data.document_id}/${digest(p.operation_id)}/${token()}`;
     const { error: uploadError } = await db()

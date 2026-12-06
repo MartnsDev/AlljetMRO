@@ -1,10 +1,12 @@
 import { z } from "zod";
+import { componentCommands } from "./components";
 import { resourceSchema, resources } from "./resources";
 const id = z.uuid(),
   n = z.number().finite().positive().max(1e12),
   date = z.iso.date(),
   optionalId = id.nullable().optional();
 const definitions: Record<string, z.ZodType> = {
+  ...componentCommands,
   document_version: z
     .object({
       document_id: id,

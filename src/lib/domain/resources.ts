@@ -1046,6 +1046,12 @@ export const statusLabels: Record<string, string> = {
   other: "Outro",
   info: "Informação",
   warning: "Atenção",
+  general: "Visão geral",
+  identification: "Identificação",
+  plate: "Plaqueta",
+  serial: "Número de série",
+  location: "Localização",
+  detail: "Detalhe",
 };
 Object.setPrototypeOf(statusLabels, null);
 

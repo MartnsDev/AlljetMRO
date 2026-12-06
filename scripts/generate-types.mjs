@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
-const query = `select coalesce(json_agg(row_to_json(c)),'[]'::json) from (select table_name,column_name,udt_name,is_nullable,column_default,is_identity from information_schema.columns where table_schema='public' order by table_name,ordinal_position)c`;
+const query = `select coalesce(json_agg(row_to_json(c)),'[]'::json) from (select table_name,column_name,udt_name,is_nullable,column_default,is_identity,is_generated from information_schema.columns where table_schema='public' order by table_name,ordinal_position)c`;
 const result = spawnSync(
   "psql",
   ["-X", "-A", "-t", "-v", "ON_ERROR_STOP=1", "-c", query],
@@ -51,6 +51,10 @@ for (const [name, cols] of Object.entries(tables)) {
   for (const kind of ["Row", "Insert", "Update"]) {
     output += `${kind}: {\n`;
     for (const c of cols) {
+      if (kind !== "Row" && c.is_generated === "ALWAYS") {
+        output += `${JSON.stringify(c.column_name)}?: never;\n`;
+        continue;
+      }
       const optional =
         kind === "Update" ||
         (kind === "Insert" &&

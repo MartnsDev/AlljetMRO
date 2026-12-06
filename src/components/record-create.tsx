@@ -10,6 +10,7 @@ export function RecordCreate({
   initial,
   serialNumber = "",
   partNumber = "",
+  aircraftId,
 }: {
   entity: string;
   title: string;
@@ -17,6 +18,7 @@ export function RecordCreate({
   initial: Record<string, unknown>;
   serialNumber?: string;
   partNumber?: string;
+  aircraftId?: string;
 }) {
   const router = useRouter();
   const openInventory = entity === "physical_counts";
@@ -27,16 +29,21 @@ export function RecordCreate({
       fields={fields}
       initial={initial}
       command={{ action: "create", entity }}
-      refreshOnSuccess={!continueToUnit && !openInventory && entity !== "part_instances"}
+      refreshOnSuccess={
+        !continueToUnit && !openInventory && entity !== "part_instances"
+      }
       onSuccess={(saved) => {
-        if (!continueToUnit && !openInventory && entity !== "part_instances") return;
+        if (!continueToUnit && !openInventory && entity !== "part_instances")
+          return;
         const id =
           saved && typeof saved === "object" && "id" in saved
             ? saved.id
             : undefined;
         if (typeof id === "string" && /^[a-f0-9-]{36}$/i.test(id)) {
           if (openInventory || entity === "part_instances") {
-            router.push(`/records/${openInventory ? "physical_counts" : "part_instances"}/${id}`);
+            router.push(
+              `/records/${openInventory ? "physical_counts" : "part_instances"}/${id}${aircraftId && entity === "part_instances" ? `?install_aircraft=${aircraftId}#componente` : ""}`,
+            );
             return;
           }
           router.push(

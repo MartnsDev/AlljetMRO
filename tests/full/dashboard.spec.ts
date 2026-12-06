@@ -178,7 +178,11 @@ for (const entity of creatable) {
           await fill(dialog, field, data[field.key]);
       }
       const saved = await confirm(dialog);
-      if (!(entity === "app_settings" && existing?.data))
+      if (["part_instances", "physical_counts"].includes(entity))
+        await expect(page).toHaveURL(
+          new RegExp(`/records/${entity}/${saved.id}$`),
+        );
+      else if (!(entity === "app_settings" && existing?.data))
         await page
           .locator(`a.record-link[href="/records/${entity}/${saved.id}"]`)
           .click();
@@ -188,7 +192,7 @@ for (const entity of creatable) {
       await expect(
         page.getByRole("heading", { name: "Histórico cronológico" }),
       ).toBeVisible();
-      await expect(page.locator(".timeline")).toContainText(
+      await expect(page.locator(".detail-grid .timeline")).toContainText(
         "Validação profissional automatizada",
       );
     },
@@ -266,8 +270,11 @@ test("tool withdrawal and return operate through confirmation dialogs", async ({
     await confirm(dialog);
     await expect.poll(() => held).toBe(true);
     await expect(
-      page.getByRole("button", { name: "Registrar condição", exact: true }),
+      page.getByRole("button", { name: "Devolver ferramenta", exact: true }),
     ).toBeDisabled();
+    await expect(
+      page.getByRole("button", { name: "Registrar condição", exact: true }),
+    ).toHaveCount(0);
   } finally {
     release();
   }
@@ -303,7 +310,7 @@ test("stock receipt updates quantity and verification allows consumption", async
   dialog = page.getByRole("dialog");
   await dialog.locator('input[name="quantity"]').fill("2");
   await confirm(dialog);
-  await expect(page.locator(".timeline")).toContainText(
+  await expect(page.locator(".detail-grid .timeline")).toContainText(
     "Validação profissional automatizada",
   );
 });

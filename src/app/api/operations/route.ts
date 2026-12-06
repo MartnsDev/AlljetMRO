@@ -20,6 +20,7 @@ export async function POST(request: Request) {
       .strict()
       .parse(await jsonBody(request));
     const command = parseCommand(b.command);
+    if (command.action === "component_photo") throw Error("INVALID_OPERATION");
     await requireInventoryAvailable(command);
     const result = await rpc("run_operation", {
       p_session: s.id,

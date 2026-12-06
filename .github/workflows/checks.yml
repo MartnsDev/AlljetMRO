@@ -58,7 +58,7 @@ jobs:
       - name: Testar migrações, concorrência e restauração no PostgreSQL 17
         run: npm run test:db:docker
       - name: Testar API, Storage, computador e celular
-        run: npm run test:full
+        run: npm run test:full -- --project=visual --project=desktop --project=mobile --project=firefox --project=functional-api
         env:
           PLAYWRIGHT_CHANNEL: chromium
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
