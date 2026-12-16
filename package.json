@@ -36,7 +36,8 @@
     "prepare:ocr": "node scripts/prepare-ocr-assets.mjs",
     "prebuild": "npm run prepare:ocr",
     "predev": "npm run prepare:ocr",
-    "preformat:check": "node scripts/format-scanner-review.mjs"
+    "preformat:check": "node scripts/format-scanner-review.mjs",
+    "preinstall": "node scripts/format-scanner-review.mjs --prepare-lock"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",
