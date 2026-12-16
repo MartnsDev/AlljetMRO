@@ -2,7 +2,15 @@
 import { createClient } from "@supabase/supabase-js";
 import WebSocket from "ws";
 import { execFileSync } from "node:child_process";
-import { mkdir, readFile, writeFile, mkdtemp, rename, rm, lstat } from "node:fs/promises";
+import {
+  mkdir,
+  readFile,
+  writeFile,
+  mkdtemp,
+  rename,
+  rm,
+  lstat,
+} from "node:fs/promises";
 import { userInfo, tmpdir } from "node:os";
 import { join } from "node:path";
 import { scannerSignatureDate } from "./lib/document-scanner.mjs";
@@ -40,14 +48,28 @@ const client = createClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY,
   { auth: { persistSession: false }, realtime: { transport: WebSocket } },
 );
-const cursorFile = ".local-secrets/scanner-cursor-" + endpoint.hostname + "-" + (endpoint.port || "default") + ".json";
+const cursorFile =
+  ".local-secrets/scanner-cursor-" +
+  endpoint.hostname +
+  "-" +
+  (endpoint.port || "default") +
+  ".json";
 let initialCursor = "";
 try {
   const info = await lstat(cursorFile);
-  if (!info.isFile() || info.isSymbolicLink() || info.uid !== userInfo().uid || (info.mode & 0o077) !== 0)
+  if (
+    !info.isFile() ||
+    info.isSymbolicLink() ||
+    info.uid !== userInfo().uid ||
+    (info.mode & 0o077) !== 0
+  )
     throw Error("Scanner checkpoint must be private and owned by the operator");
   const saved = JSON.parse(await readFile(cursorFile, "utf8"));
-  if (saved.version !== 1 || saved.project !== endpoint.origin || typeof saved.cursor !== "string")
+  if (
+    saved.version !== 1 ||
+    saved.project !== endpoint.origin ||
+    typeof saved.cursor !== "string"
+  )
     throw Error("Invalid scanner checkpoint");
   initialCursor = saved.cursor;
 } catch (error) {
@@ -59,7 +81,11 @@ const pending = pendingScanQueue(client, {
     const folder = await mkdtemp(".local-secrets/scanner-cursor-");
     try {
       const temporary = join(folder, "cursor.json");
-      await writeFile(temporary, JSON.stringify({ version: 1, project: endpoint.origin, cursor }), { mode: 0o600, flag: "wx" });
+      await writeFile(
+        temporary,
+        JSON.stringify({ version: 1, project: endpoint.origin, cursor }),
+        { mode: 0o600, flag: "wx" },
+      );
       await rename(temporary, cursorFile);
     } finally {
       await rm(folder, { recursive: true, force: true });

@@ -3,7 +3,8 @@
 export function pendingScanQueue(client, options = {}) {
   const validCursor = (value) =>
     typeof value === "string" &&
-    (value === "" || /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(value));
+    (value === "" ||
+      /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(value));
   let cursor = options.initialCursor ?? "";
   if (!validCursor(cursor)) throw Error("Invalid scanner cursor");
   const persist = options.persist ?? (async () => {});
