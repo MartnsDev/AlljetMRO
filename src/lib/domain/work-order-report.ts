@@ -26,7 +26,12 @@ export function reportPage(params: URLSearchParams) {
     params.getAll("page").length > 1
   )
     throw Error("INVALID_OPERATION");
-  return z.coerce.number().int().min(1).max(10000).parse(params.get("page") ?? 1);
+  return z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(10000)
+    .parse(params.get("page") ?? 1);
 }
 
 export function pdfText(value: string, font: PDFFont) {
@@ -75,7 +80,9 @@ export async function workOrderPDF(report: WorkOrderReport) {
   const pdf = await PDFDocument.create();
   pdf.setTitle(company.systemName + " | Ordem de serviço " + report.number);
   pdf.setAuthor(company.name);
-  pdf.setSubject("Controle operacional interno; não autoriza retorno ao serviço.");
+  pdf.setSubject(
+    "Controle operacional interno; não autoriza retorno ao serviço.",
+  );
   pdf.setCreationDate(new Date(report.generatedAt));
   const regular = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
@@ -123,7 +130,10 @@ export async function workOrderPDF(report: WorkOrderReport) {
   line(report.name, 14, true);
   line("Controle operacional interno. Responsáveis são autodeclarados.", 8);
   line("Conclusão administrativa não autoriza voo ou retorno ao serviço.", 8);
-  line("Página de registros " + report.page + "; até 25 registros por seção.", 8);
+  line(
+    "Página de registros " + report.page + "; até 25 registros por seção.",
+    8,
+  );
   for (const field of report.summary) line(field.label + ": " + field.value);
   for (const section of report.sections) {
     line("");
@@ -151,7 +161,10 @@ export async function workOrderPDF(report: WorkOrderReport) {
   const pages = pdf.getPages();
   for (const [index, sheet] of pages.entries()) {
     sheet.drawText(
-      "Controle operacional interno | Folha " + (index + 1) + "/" + pages.length,
+      "Controle operacional interno | Folha " +
+        (index + 1) +
+        "/" +
+        pages.length,
       { x: 42, y: 28, size: 8, font: regular },
     );
   }

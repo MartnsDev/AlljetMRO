@@ -15,7 +15,10 @@ export async function failure(error: unknown) {
       503,
       "O envio e o download de arquivos ainda não estão disponíveis neste ambiente.",
     ],
-    REPORT_TOO_LARGE: [413, "Dados extensos demais para PDF. Consulte a ficha e os relatórios CSV."],
+    REPORT_TOO_LARGE: [
+      413,
+      "Dados extensos demais para PDF. Consulte a ficha e os relatórios CSV.",
+    ],
     PAYLOAD_TOO_LARGE: [413, "O envio excedeu o tamanho permitido."],
     FORBIDDEN: [403, "Operação não autorizada."],
     CSRF: [403, "Origem da requisição inválida."],

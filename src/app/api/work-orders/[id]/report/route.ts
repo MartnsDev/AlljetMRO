@@ -6,13 +6,19 @@ import { workOrderReport } from "@/lib/server/work-order-report";
 import { reportPage, workOrderPDF } from "@/lib/domain/work-order-report";
 import { company } from "@/lib/company";
 
-export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
+export async function GET(
+  request: Request,
+  context: { params: Promise<{ id: string }> },
+) {
   try {
     const actor = await session();
     requireElevation(actor);
     await limit("export", actor.device_id);
     const { id } = await context.params;
-    const report = await workOrderReport(id, reportPage(new URL(request.url).searchParams));
+    const report = await workOrderReport(
+      id,
+      reportPage(new URL(request.url).searchParams),
+    );
     const bytes = await workOrderPDF(report);
     const current = await session();
     requireElevation(current);
@@ -21,7 +27,14 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
     return new NextResponse(Buffer.from(bytes), {
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": 'attachment; filename="' + company.downloadPrefix + "-os-" + report.number + "-p" + report.page + '.pdf"',
+        "Content-Disposition":
+          'attachment; filename="' +
+          company.downloadPrefix +
+          "-os-" +
+          report.number +
+          "-p" +
+          report.page +
+          '.pdf"',
         "Cache-Control": "private, no-store, max-age=0",
         "X-Content-Type-Options": "nosniff",
       },
