@@ -27,8 +27,8 @@ create function public.part_tracking_operation(action text,d jsonb) returns json
   if found and catalog.archived_at is not null then raise exception 'PART_REFERENCE_INVALID';end if;
   if catalog.id is null then insert into public.part_catalog(name,part_number,manufacturer,unit,minimum_stock)
    values(btrim(d->>'name'),btrim(d->>'part_number'),nullif(btrim(d->>'manufacturer'),''),'un',0) returning * into catalog;end if;
-  insert into public.part_instances(catalog_id,serial_number,location_id,condition,documentation,linked_aircraft_id,responsible_mechanic_id,work_status)
-  values(catalog.id,btrim(d->>'serial_number'),target,d->>'condition',d->>'documentation',linked,coalesce((d->>'responsible_mechanic_id')::uuid,actor),coalesce(d->>'work_status','not_informed')) returning * into u;
+  insert into public.part_instances(catalog_id,serial_number,location_id,location_detail,condition,documentation,linked_aircraft_id,responsible_mechanic_id,work_status)
+  values(catalog.id,btrim(d->>'serial_number'),target,nullif(btrim(d->>'location_detail'),''),d->>'condition',d->>'documentation',linked,coalesce((d->>'responsible_mechanic_id')::uuid,actor),coalesce(d->>'work_status','not_informed')) returning * into u;
   if d->>'initial_state'='installed' then
    if target is not null or linked is null then raise exception 'INVALID_OPERATION';end if;
    perform public.component_operation('component_install',jsonb_build_object('part_id',u.id,'version',u.version,'aircraft_id',linked,'position',d->>'position','installed_at',d->>'installed_at','work_order_id',d->>'work_order_id'));
@@ -41,12 +41,12 @@ create function public.part_tracking_operation(action text,d jsonb) returns json
   if (d->>'installation_id')::uuid is distinct from ep.id then raise exception 'CONFLICT';end if;
   if u.logistics in ('external','transit') then raise exception 'PART_EXTERNAL_CUSTODY';end if;
   if target is null then raise exception 'PART_LOCATION_INVALID';end if;
-  if (u.location_id is distinct from target or u.logistics='installed') and (not exists(select 1 from jsonb_array_elements(d->'photos') x where x->>'kind'='location') or not exists(select 1 from jsonb_array_elements(d->'photos') x where x->>'kind'<>'location')) then raise exception 'PART_LOCATION_PHOTO_REQUIRED';end if;
+  if (u.location_id is distinct from target or nullif(btrim(u.location_detail),'') is distinct from nullif(btrim(d->>'location_detail'),'') or u.logistics='installed') and (not exists(select 1 from jsonb_array_elements(d->'photos') x where x->>'kind'='location') or not exists(select 1 from jsonb_array_elements(d->'photos') x where x->>'kind'<>'location')) then raise exception 'PART_LOCATION_PHOTO_REQUIRED';end if;
   if u.logistics='installed' then
    if d->>'removed_at' is null or d->>'condition' not in ('pending','unserviceable','quarantine','scrap') then raise exception 'INVALID_OPERATION';end if;
    perform public.component_operation('component_remove',jsonb_build_object('part_id',u.id,'version',u.version,'installation_id',ep.id,'removed_at',d->>'removed_at','destination_id',target,'condition',d->>'condition','work_order_id',d->>'work_order_id'));
   end if;
-  update public.part_instances set location_id=target,aircraft_id=null,position=null,logistics='stored',
+  update public.part_instances set location_id=target,location_detail=nullif(btrim(d->>'location_detail'),''),aircraft_id=null,position=null,logistics='stored',
    condition=d->>'condition',documentation=case when u.logistics in ('installed','unknown') then 'pending' else d->>'documentation' end,
    linked_aircraft_id=linked,responsible_mechanic_id=coalesce((d->>'responsible_mechanic_id')::uuid,actor),work_status=d->>'work_status'
    where id=u.id;

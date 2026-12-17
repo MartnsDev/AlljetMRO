@@ -27,7 +27,9 @@ export default async function NewComponent({
       <Link href="/records/part_catalog">
         Consultar ou cadastrar P/N e fabricante
       </Link>
-      <Link className="button" href="/parts/new">Cadastro completo com localização e fotos</Link>
+      <Link className="button" href="/parts/new">
+        Cadastro completo com localização e fotos
+      </Link>
       <RecordCreate
         entity="part_instances"
         title="Componente individual"

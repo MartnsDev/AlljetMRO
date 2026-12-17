@@ -21,6 +21,7 @@ export const partPhoto = z
   })
   .strict();
 const fields = {
+  location_detail: z.string().trim().max(1000).nullable().optional(),
   name: z.string().trim().min(1).max(200),
   description: z.string().trim().max(5000).nullable().optional(),
   notes: z.string().trim().max(5000).nullable().optional(),

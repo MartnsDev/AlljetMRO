@@ -1,6 +1,7 @@
 begin;
 -- Extend the existing serialized unit; do not create another stock balance.
 alter table public.part_instances
+ add column location_detail text check(location_detail is null or length(location_detail)<=1000),
  add column location_key uuid not null default gen_random_uuid(),
  add column location_snapshot jsonb not null default '{}'::jsonb,
  add column linked_aircraft_id uuid references public.aircraft,
@@ -34,8 +35,8 @@ create function public.part_location_context(u jsonb) returns jsonb language sql
  select jsonb_build_object('location_id',u->'location_id','aircraft_id',u->'aircraft_id',
  'position',u->'position','logistics',u->'logistics',
  'path',coalesce((select jsonb_agg(jsonb_build_object('id',id,'name',name,'code',code,'kind',kind) order by depth desc) from branch),'[]'::jsonb),
- 'label',coalesce((select string_agg(name,' › ' order by depth desc) from branch),
- (select registration from public.aircraft where id=(u->>'aircraft_id')::uuid),'Local não informado'),
+ 'detail',u->'location_detail','label',concat_ws(' · ',coalesce((select string_agg(name,' › ' order by depth desc) from branch),
+ (select registration from public.aircraft where id=(u->>'aircraft_id')::uuid),'Local não informado'),nullif(btrim(u->>'location_detail'),'')),
  'aircraft_registration',(select registration from public.aircraft where id=(u->>'aircraft_id')::uuid));
 $$;
 create function public.part_snapshot(p_part uuid) returns jsonb language sql set search_path='' as $$

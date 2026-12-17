@@ -1,4 +1,6 @@
 "use client";
+/* eslint-disable @next/next/no-img-element -- Local photo previews use blob URLs. */
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { OperationForm } from "./operation-form";
@@ -144,7 +146,7 @@ export function PartEditor({
     return (
       <p className="notice">
         Peça em serviço externo ou trânsito. Registre o retorno em{" "}
-        <a href="/records/external_shipments">Remessas externas</a> antes de
+        <Link href="/records/external_shipments">Remessas externas</Link> antes de
         alterar a localização.
       </p>
     );
