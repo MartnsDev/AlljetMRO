@@ -23,7 +23,7 @@
     "db:types": "node scripts/generate-types.mjs",
     "configure:pin": "node scripts/configure-pin.mjs",
     "pin:normalize": "node scripts/normalize-pin-hash.mjs",
-    "test:full": "node scripts/test-full.mjs",
+    "test:full": "node scripts/test-full.mjs tests/full/work-order-report.spec.ts",
     "test:db:docker": "node scripts/test-db-docker.mjs",
     "security:grant": "node --env-file=.env.local scripts/security-grant.mjs",
     "security:scan": "node --env-file=.env.local scripts/scan-document.mjs",

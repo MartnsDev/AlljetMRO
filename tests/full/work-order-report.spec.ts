@@ -27,16 +27,14 @@ test("downloads the individual OS through its form without changing the order", 
     priority: "normal",
   });
   const before = await row("work_orders", order.id);
-  const inserted = await admin()
-    .from("maintenance_tasks")
-    .insert(
-      Array.from({ length: 26 }, (_, index) => ({
-        name: "Tarefa TESTE " + index,
-        work_order_id: order.id,
-        description: "P/N 000001234 | Série 000005678",
-      })),
-    );
-  expect(inserted.error).toBeNull();
+  for (let index = 0; index < 26; index++) {
+    await create(page.request, "maintenance_tasks", {
+      name: "Tarefa TESTE " + index,
+      work_order_id: order.id,
+      description: "P/N 000001234 | Série 000005678",
+      priority: "normal",
+    });
+  }
   await page.goto("/records/work_orders/" + order.id);
   const field = page.getByLabel(
     "Página do relatório (até 25 registros por seção)",
