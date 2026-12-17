@@ -86,3 +86,12 @@ do $$declare r jsonb;trace_id uuid;ep uuid;u public.part_instances;old_key uuid;
  perform tests.assert(exists(select 1 from public.part_revisions where part_id=trace_id and before_data->'location'->>'label' like '%Carrinho 3%' and after_data->'location'->>'label' like '%Carrinho 4%'),'rename records old and new full paths');
  perform tests.assert((public.list_components(null,'TRACE-INSTALLED','all')->'rows'->0->>'location_photo_version_id') is null,'a photograph of the previous container label is not current evidence');
 end$$;
+
+-- The installed-registration exception is scoped to the exact internal unit ID.
+do $$begin
+ begin
+  perform tests.call(jsonb_build_object('action','create','entity','part_instances','data',jsonb_build_object('catalog_id',tests.id('part'),'serial_number','FORGED-NO-LOCATION','logistics','installed','aircraft_id',tests.id('aircraft'),'position','FORGED-POS','condition','serviceable','documentation','complete'),'reason','Tentativa fora do fluxo'));
+  raise exception 'unexpected';
+ exception when others then if sqlerrm not in ('INVALID_OPERATION','PART_REFERENCE_INVALID','FORBIDDEN') then raise;end if;end;
+ perform tests.assert(not exists(select 1 from public.part_instances where serial_number='FORGED-NO-LOCATION'),'no generic command can bypass initial location validation');
+end$$;

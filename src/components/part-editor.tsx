@@ -247,6 +247,7 @@ export function PartEditor({
         update ? "Atualizar peça e localização" : "Cadastrar peça com fotos"
       }
       automaticActor
+      refreshOnSuccess={update}
       fields={fields}
       initial={{
         location_detail: unit?.location_detail,
