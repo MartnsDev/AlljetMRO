@@ -56,8 +56,8 @@ set -e
 psql -X -q -v ON_ERROR_STOP=1 -c "select tests.assert(not exists(select 1 from public.physical_counts c join public.physical_count_items i on i.count_id=c.id where c.id=tests.id('inventory-race-close') and c.status='closed' and not i.reconciled),'closing cannot leave a pending count');select tests.assert((select (i.reconciled and i.counted=8 and l.quantity=8) or (not i.reconciled and i.counted=7 and l.quantity=10) from public.physical_count_items i join public.stock_lots l on l.id=i.lot_id where i.id=tests.id('inventory-race-recount-item')),'concurrent recount cannot change the values actually reconciled');"
 # Two independent serials compete for the same aircraft position.
 set +e
-worker "select tests.comp('component_install',tests.comp_base('component-c')||jsonb_build_object('aircraft_id',tests.id('aircraft'),'position','RACE-POSITION','installed_at',current_date));" & a=$!
-worker "select tests.comp('component_install',tests.comp_base('component-race')||jsonb_build_object('aircraft_id',tests.id('aircraft'),'position',' race-position ','installed_at',current_date));" & b=$!
+worker "select tests.comp('component_install',tests.comp_base('component-c')||jsonb_build_object('aircraft_id',tests.id('aircraft'),'position','RACE-POSITION','installed_at',(now() at time zone 'America/Sao_Paulo')::date));" & a=$!
+worker "select tests.comp('component_install',tests.comp_base('component-race')||jsonb_build_object('aircraft_id',tests.id('aircraft'),'position',' race-position ','installed_at',(now() at time zone 'America/Sao_Paulo')::date));" & b=$!
 wait "$a"; ra=$?; wait "$b"; rb=$?
 if [[ $((ra+rb)) -eq 0 || ( "$ra" != 0 && "$rb" != 0 ) ]]; then echo 'Component position race failed'; exit 1; fi
 set -e

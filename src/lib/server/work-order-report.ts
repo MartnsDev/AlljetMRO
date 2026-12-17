@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { db } from "./db";
+import { reportPageRows } from "./report-page";
 import { session, requireElevation } from "./auth";
 import { componentsReady } from "./components";
 import { label } from "../domain/resources";
@@ -53,8 +54,16 @@ export async function workOrderReport(
   const start = (page - 1) * reportPageSize;
   const end = start + reportPageSize - 1;
   const componentsAvailable = await componentsReady();
+  function countRows(table: "maintenance_tasks" | "tool_checkouts" | "stock_movements" | "document_links" | "component_installations") {
+    const count = client.from(table).select("id", { count: "exact", head: true });
+    if (table === "component_installations")
+      return count.or("work_order_id.eq." + id + ",removal_work_order_id.eq." + id);
+    if (table === "document_links")
+      return count.eq("entity", "work_orders").eq("entity_id", id).is("archived_at", null);
+    return count.eq("work_order_id", id).is("archived_at", null);
+  }
   const [tasks, tools, stock, documents, components] = await Promise.all([
-    client
+    reportPageRows(client
       .from("maintenance_tasks")
       .select("id,name,description,status,priority,due_at,mechanics(name)", {
         count: "exact",
@@ -63,8 +72,8 @@ export async function workOrderReport(
       .is("archived_at", null)
       .order("created_at")
       .order("id")
-      .range(start, end),
-    client
+      .range(start, end), start, () => countRows("maintenance_tasks")),
+    reportPageRows(client
       .from("tool_checkouts")
       .select(
         "id,destination,created_at,due_at,returned_at,tools(name,code),mechanics(name)",
@@ -74,8 +83,8 @@ export async function workOrderReport(
       .is("archived_at", null)
       .order("created_at")
       .order("id")
-      .range(start, end),
-    client
+      .range(start, end), start, () => countRows("tool_checkouts")),
+    reportPageRows(client
       .from("stock_movements")
       .select(
         "id,kind,quantity,reason,created_at,stock_lots(code,part_catalog(part_number))",
@@ -85,8 +94,8 @@ export async function workOrderReport(
       .is("archived_at", null)
       .order("created_at")
       .order("id")
-      .range(start, end),
-    client
+      .range(start, end), start, () => countRows("stock_movements")),
+    reportPageRows(client
       .from("document_links")
       .select("id,documents(name,category,expires_at,archived_at)", {
         count: "exact",
@@ -96,9 +105,9 @@ export async function workOrderReport(
       .is("archived_at", null)
       .order("created_at")
       .order("id")
-      .range(start, end),
+      .range(start, end), start, () => countRows("document_links")),
     componentsAvailable
-      ? client
+      ? reportPageRows(client
           .from("component_installations")
           .select(
             "id,work_order_id,removal_work_order_id,position,installed_at,removed_at,created_at,installation_snapshot",
@@ -107,7 +116,7 @@ export async function workOrderReport(
           .or("work_order_id.eq." + id + ",removal_work_order_id.eq." + id)
           .order("created_at")
           .order("id")
-          .range(start, end)
+          .range(start, end), start, () => countRows("component_installations"))
       : Promise.resolve({ data: [], count: null, error: null }),
   ]);
   for (const result of [tasks, tools, stock, documents, components])

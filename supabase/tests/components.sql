@@ -13,28 +13,28 @@ create function tests.comp_denied(action text,d jsonb,message text) returns void
 end$$;
 select tests.comp_denied('component_profile',tests.comp_base('component-a')||'{"profile":{"hours":5}}','INVALID_OPERATION');
 select tests.comp('component_profile',tests.comp_base('component-a')||jsonb_build_object('profile',jsonb_build_object('name','Pitot de teste','internal_code','COMP-INT','ata','34','system','Instrumentos','subsystem','Pitot','model','TP','category','Sensor','description','Componente teste','hours',5,'cycles',10,'life_limit','Conforme documento','evidence_document_id',tests.id('component-doc'),'notes','Registro interno')));
-select tests.comp_denied('component_install',tests.comp_base('component-a')||jsonb_build_object('aircraft_id',tests.id('aircraft'),'position',' ','installed_at',current_date),'COMPONENT_POSITION_REQUIRED');
-select tests.comp_denied('component_install',tests.comp_base('component-a')||jsonb_build_object('aircraft_id',tests.id('aircraft'),'position',U&'PITOT\200b','installed_at',current_date),'COMPONENT_POSITION_REQUIRED');
-select tests.comp_denied('component_install',tests.comp_base('component-a')||jsonb_build_object('aircraft_id',tests.id('aircraft'),'position','PITOT-L','installed_at',current_date+1),'INVALID_OPERATION');
-select tests.comp_denied('component_install',tests.comp_base('component-a')||jsonb_build_object('aircraft_id',tests.id('aircraft'),'position','PITOT-L','installed_at',current_date,'work_order_id',tests.id('order')),'COMPONENT_WORK_ORDER');
-select tests.comp('component_install',tests.comp_base('component-a')||jsonb_build_object('aircraft_id',tests.id('aircraft'),'position','PITOT-L','installed_at',current_date,'work_order_id',tests.id('component-order')));
+select tests.comp_denied('component_install',tests.comp_base('component-a')||jsonb_build_object('aircraft_id',tests.id('aircraft'),'position',' ','installed_at',(now() at time zone 'America/Sao_Paulo')::date),'COMPONENT_POSITION_REQUIRED');
+select tests.comp_denied('component_install',tests.comp_base('component-a')||jsonb_build_object('aircraft_id',tests.id('aircraft'),'position',U&'PITOT\200b','installed_at',(now() at time zone 'America/Sao_Paulo')::date),'COMPONENT_POSITION_REQUIRED');
+select tests.comp_denied('component_install',tests.comp_base('component-a')||jsonb_build_object('aircraft_id',tests.id('aircraft'),'position','PITOT-L','installed_at',(now() at time zone 'America/Sao_Paulo')::date+1),'INVALID_OPERATION');
+select tests.comp_denied('component_install',tests.comp_base('component-a')||jsonb_build_object('aircraft_id',tests.id('aircraft'),'position','PITOT-L','installed_at',(now() at time zone 'America/Sao_Paulo')::date,'work_order_id',tests.id('order')),'COMPONENT_WORK_ORDER');
+select tests.comp('component_install',tests.comp_base('component-a')||jsonb_build_object('aircraft_id',tests.id('aircraft'),'position','PITOT-L','installed_at',(now() at time zone 'America/Sao_Paulo')::date,'work_order_id',tests.id('component-order')));
 insert into tests.fixtures select 'component-installation',id from public.component_installations where part_id=tests.id('component-a') and closed_at is null;
-select tests.comp_denied('component_install',tests.comp_base('component-b')||jsonb_build_object('aircraft_id',tests.id('aircraft'),'position',' pitot-l ','installed_at',current_date),'COMPONENT_POSITION_OCCUPIED');
-select tests.comp_denied('component_install',tests.comp_base('component-a')||jsonb_build_object('aircraft_id',tests.id('aircraft'),'position','OTHER','installed_at',current_date),'UNAVAILABLE');
+select tests.comp_denied('component_install',tests.comp_base('component-b')||jsonb_build_object('aircraft_id',tests.id('aircraft'),'position',' pitot-l ','installed_at',(now() at time zone 'America/Sao_Paulo')::date),'COMPONENT_POSITION_OCCUPIED');
+select tests.comp_denied('component_install',tests.comp_base('component-a')||jsonb_build_object('aircraft_id',tests.id('aircraft'),'position','OTHER','installed_at',(now() at time zone 'America/Sao_Paulo')::date),'UNAVAILABLE');
 -- Existing generic installation cannot bypass position ownership.
 select tests.comp_denied('part_move',tests.comp_base('component-b')||jsonb_build_object('aircraft_id',tests.id('aircraft'),'position','pitot-l','kind','install'),'COMPONENT_POSITION_OCCUPIED');
 -- Invalid replacement rolls both movements back, including an error in the NEW install trigger.
 do $$declare d jsonb;before_count int;begin
- d:=tests.comp_base('component-a')||jsonb_build_object('installation_id',tests.id('component-installation'),'replacement_id',tests.id('component-b'),'replacement_version',1,'removed_at',current_date,'installed_at',current_date,'destination_id',tests.id('location'),'condition','quarantine');
+ d:=tests.comp_base('component-a')||jsonb_build_object('installation_id',tests.id('component-installation'),'replacement_id',tests.id('component-b'),'replacement_version',1,'removed_at',(now() at time zone 'America/Sao_Paulo')::date,'installed_at',(now() at time zone 'America/Sao_Paulo')::date,'destination_id',tests.id('location'),'condition','quarantine');
  perform tests.comp_denied('component_replace',d||jsonb_build_object('replacement_version',999),'UNAVAILABLE');
- perform tests.comp_denied('component_replace',d||jsonb_build_object('installed_at',current_date-1),'INVALID_OPERATION');
- perform tests.comp('component_profile',tests.comp_base('component-b')||jsonb_build_object('profile',jsonb_build_object('expires_at',current_date-1,'evidence_document_id',tests.id('component-doc'))));
+ perform tests.comp_denied('component_replace',d||jsonb_build_object('installed_at',(now() at time zone 'America/Sao_Paulo')::date-1),'INVALID_OPERATION');
+ perform tests.comp('component_profile',tests.comp_base('component-b')||jsonb_build_object('profile',jsonb_build_object('expires_at',(now() at time zone 'America/Sao_Paulo')::date-1,'evidence_document_id',tests.id('component-doc'))));
  exception when others then if sqlerrm<>'COMPONENT_EVIDENCE' then raise;end if;
 end$$;
 -- Give B its own dated evidence; expired stock cannot complete the second half of a replacement.
 select tests.call(jsonb_build_object('action','create','entity','document_links','data',jsonb_build_object('entity','part_instances','entity_id',tests.id('component-b'),'document_id',tests.id('component-doc')),'reason','Referência documental B'));
-select tests.comp('component_profile',tests.comp_base('component-b')||jsonb_build_object('profile',jsonb_build_object('expires_at',current_date-1,'evidence_document_id',tests.id('component-doc'))));
-select tests.comp_denied('component_replace',tests.comp_base('component-a')||jsonb_build_object('installation_id',tests.id('component-installation'),'replacement_id',tests.id('component-b'),'replacement_version',2,'removed_at',current_date,'installed_at',current_date,'destination_id',tests.id('location'),'condition','quarantine'),'UNAVAILABLE');
+select tests.comp('component_profile',tests.comp_base('component-b')||jsonb_build_object('profile',jsonb_build_object('expires_at',(now() at time zone 'America/Sao_Paulo')::date-1,'evidence_document_id',tests.id('component-doc'))));
+select tests.comp_denied('component_replace',tests.comp_base('component-a')||jsonb_build_object('installation_id',tests.id('component-installation'),'replacement_id',tests.id('component-b'),'replacement_version',2,'removed_at',(now() at time zone 'America/Sao_Paulo')::date,'installed_at',(now() at time zone 'America/Sao_Paulo')::date,'destination_id',tests.id('location'),'condition','quarantine'),'UNAVAILABLE');
 select tests.assert((select logistics='installed' from public.part_instances where id=tests.id('component-a')) and (select closed_at is null from public.component_installations where id=tests.id('component-installation')) and (select logistics='stored' from public.part_instances where id=tests.id('component-b')),'failed second replacement step restores old installation and stock');
 select tests.comp('component_profile',tests.comp_base('component-b')||'{"profile":{"name":"Novo Pitot"}}');
 -- Photos bind to exact episodes and immutable document versions; upload route supplies only private paths.
@@ -51,7 +51,7 @@ do $$declare d jsonb;r jsonb;v uuid;before_ep int;begin
 end$$;
 -- Successful replacement and repeated delivery apply exactly once.
 do $$declare d jsonb;op uuid:=gen_random_uuid();r jsonb;begin
- d:=tests.comp_base('component-a')||jsonb_build_object('installation_id',tests.id('component-installation'),'replacement_id',tests.id('component-b'),'replacement_version',3,'removed_at',current_date,'installed_at',current_date,'destination_id',tests.id('receiving'),'condition','quarantine','work_order_id',tests.id('component-order'));
+ d:=tests.comp_base('component-a')||jsonb_build_object('installation_id',tests.id('component-installation'),'replacement_id',tests.id('component-b'),'replacement_version',3,'removed_at',(now() at time zone 'America/Sao_Paulo')::date,'installed_at',(now() at time zone 'America/Sao_Paulo')::date,'destination_id',tests.id('receiving'),'condition','quarantine','work_order_id',tests.id('component-order'));
  r:=tests.call(jsonb_build_object('action','component_replace','data',d,'reason','Substituição idempotente'),op);
  perform tests.call(jsonb_build_object('action','component_replace','data',d,'reason','Substituição idempotente'),op);
  perform tests.assert((select logistics='stored' and condition='quarantine' and documentation='pending' and aircraft_id is null and location_id=tests.id('receiving') from public.part_instances where id=tests.id('component-a')),'removed unit is quarantined, not free or automatically approved stock');
@@ -74,4 +74,4 @@ select tests.create('part_catalog','{"name":"COMP-ARCHIVED","part_number":"COMP-
 select tests.create('part_instances',jsonb_build_object('catalog_id',tests.id('component-archived-catalog'),'serial_number','COMP-ARCHIVED-SN','location_id',tests.id('location'),'condition','serviceable','documentation','complete'),'component-archived-unit');
 select tests.call(jsonb_build_object('action','archive','entity','part_catalog','id',tests.id('component-archived-catalog'),'version',1,'reason','Arquivamento de catálogo TESTE'));
 select tests.assert((public.list_components(null,'COMP-ARCHIVED-SN','stock')->>'count')::int=0,'archived catalog cannot appear as available serialized stock');
-select tests.comp_denied('component_install',tests.comp_base('component-archived-unit')||jsonb_build_object('aircraft_id',tests.id('aircraft'),'position','ARCHIVED-COMP','installed_at',current_date),'UNAVAILABLE');
+select tests.comp_denied('component_install',tests.comp_base('component-archived-unit')||jsonb_build_object('aircraft_id',tests.id('aircraft'),'position','ARCHIVED-COMP','installed_at',(now() at time zone 'America/Sao_Paulo')::date),'UNAVAILABLE');
