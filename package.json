@@ -23,7 +23,7 @@
     "db:types": "node scripts/generate-types.mjs",
     "configure:pin": "node scripts/configure-pin.mjs",
     "pin:normalize": "node scripts/normalize-pin-hash.mjs",
-    "test:full": "node scripts/test-full.mjs tests/full/work-order-report.spec.ts",
+    "test:full": "node scripts/test-full.mjs",
     "test:db:docker": "node scripts/test-db-docker.mjs",
     "security:grant": "node --env-file=.env.local scripts/security-grant.mjs",
     "security:scan": "node --env-file=.env.local scripts/scan-document.mjs",
@@ -35,8 +35,7 @@
     "deploy:checked": "node scripts/deploy-checked.mjs",
     "prepare:ocr": "node scripts/prepare-ocr-assets.mjs",
     "prebuild": "npm run prepare:ocr",
-    "predev": "npm run prepare:ocr",
-    "preformat:check": "node scripts/format-work-order-review.mjs"
+    "predev": "npm run prepare:ocr"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",

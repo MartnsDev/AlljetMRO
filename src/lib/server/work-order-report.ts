@@ -54,69 +54,103 @@ export async function workOrderReport(
   const start = (page - 1) * reportPageSize;
   const end = start + reportPageSize - 1;
   const componentsAvailable = await componentsReady();
-  function countRows(table: "maintenance_tasks" | "tool_checkouts" | "stock_movements" | "document_links" | "component_installations") {
-    const count = client.from(table).select("id", { count: "exact", head: true });
+  function countRows(
+    table:
+      | "maintenance_tasks"
+      | "tool_checkouts"
+      | "stock_movements"
+      | "document_links"
+      | "component_installations",
+  ) {
+    const count = client
+      .from(table)
+      .select("id", { count: "exact", head: true });
     if (table === "component_installations")
-      return count.or("work_order_id.eq." + id + ",removal_work_order_id.eq." + id);
+      return count.or(
+        "work_order_id.eq." + id + ",removal_work_order_id.eq." + id,
+      );
     if (table === "document_links")
-      return count.eq("entity", "work_orders").eq("entity_id", id).is("archived_at", null);
+      return count
+        .eq("entity", "work_orders")
+        .eq("entity_id", id)
+        .is("archived_at", null);
     return count.eq("work_order_id", id).is("archived_at", null);
   }
   const [tasks, tools, stock, documents, components] = await Promise.all([
-    reportPageRows(client
-      .from("maintenance_tasks")
-      .select("id,name,description,status,priority,due_at,mechanics(name)", {
-        count: "exact",
-      })
-      .eq("work_order_id", id)
-      .is("archived_at", null)
-      .order("created_at")
-      .order("id")
-      .range(start, end), start, () => countRows("maintenance_tasks")),
-    reportPageRows(client
-      .from("tool_checkouts")
-      .select(
-        "id,destination,created_at,due_at,returned_at,tools(name,code),mechanics(name)",
-        { count: "exact" },
-      )
-      .eq("work_order_id", id)
-      .is("archived_at", null)
-      .order("created_at")
-      .order("id")
-      .range(start, end), start, () => countRows("tool_checkouts")),
-    reportPageRows(client
-      .from("stock_movements")
-      .select(
-        "id,kind,quantity,reason,created_at,stock_lots(code,part_catalog(part_number))",
-        { count: "exact" },
-      )
-      .eq("work_order_id", id)
-      .is("archived_at", null)
-      .order("created_at")
-      .order("id")
-      .range(start, end), start, () => countRows("stock_movements")),
-    reportPageRows(client
-      .from("document_links")
-      .select("id,documents(name,category,expires_at,archived_at)", {
-        count: "exact",
-      })
-      .eq("entity", "work_orders")
-      .eq("entity_id", id)
-      .is("archived_at", null)
-      .order("created_at")
-      .order("id")
-      .range(start, end), start, () => countRows("document_links")),
+    reportPageRows(
+      client
+        .from("maintenance_tasks")
+        .select("id,name,description,status,priority,due_at,mechanics(name)", {
+          count: "exact",
+        })
+        .eq("work_order_id", id)
+        .is("archived_at", null)
+        .order("created_at")
+        .order("id")
+        .range(start, end),
+      start,
+      () => countRows("maintenance_tasks"),
+    ),
+    reportPageRows(
+      client
+        .from("tool_checkouts")
+        .select(
+          "id,destination,created_at,due_at,returned_at,tools(name,code),mechanics(name)",
+          { count: "exact" },
+        )
+        .eq("work_order_id", id)
+        .is("archived_at", null)
+        .order("created_at")
+        .order("id")
+        .range(start, end),
+      start,
+      () => countRows("tool_checkouts"),
+    ),
+    reportPageRows(
+      client
+        .from("stock_movements")
+        .select(
+          "id,kind,quantity,reason,created_at,stock_lots(code,part_catalog(part_number))",
+          { count: "exact" },
+        )
+        .eq("work_order_id", id)
+        .is("archived_at", null)
+        .order("created_at")
+        .order("id")
+        .range(start, end),
+      start,
+      () => countRows("stock_movements"),
+    ),
+    reportPageRows(
+      client
+        .from("document_links")
+        .select("id,documents(name,category,expires_at,archived_at)", {
+          count: "exact",
+        })
+        .eq("entity", "work_orders")
+        .eq("entity_id", id)
+        .is("archived_at", null)
+        .order("created_at")
+        .order("id")
+        .range(start, end),
+      start,
+      () => countRows("document_links"),
+    ),
     componentsAvailable
-      ? reportPageRows(client
-          .from("component_installations")
-          .select(
-            "id,work_order_id,removal_work_order_id,position,installed_at,removed_at,created_at,installation_snapshot",
-            { count: "exact" },
-          )
-          .or("work_order_id.eq." + id + ",removal_work_order_id.eq." + id)
-          .order("created_at")
-          .order("id")
-          .range(start, end), start, () => countRows("component_installations"))
+      ? reportPageRows(
+          client
+            .from("component_installations")
+            .select(
+              "id,work_order_id,removal_work_order_id,position,installed_at,removed_at,created_at,installation_snapshot",
+              { count: "exact" },
+            )
+            .or("work_order_id.eq." + id + ",removal_work_order_id.eq." + id)
+            .order("created_at")
+            .order("id")
+            .range(start, end),
+          start,
+          () => countRows("component_installations"),
+        )
       : Promise.resolve({ data: [], count: null, error: null }),
   ]);
   for (const result of [tasks, tools, stock, documents, components])
