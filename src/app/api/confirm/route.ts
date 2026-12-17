@@ -31,7 +31,11 @@ export async function POST(request: Request) {
     await clearLimit("confirm", s.id);
     const command = parseCommand(b.command);
     await requireInventoryAvailable(command);
-    if (["part_register", "part_location_update"].includes(command.action) && b.mechanic_id !== s.mechanic_id) throw Error("FORBIDDEN");
+    if (
+      ["part_register", "part_location_update"].includes(command.action) &&
+      b.mechanic_id !== s.mechanic_id
+    )
+      throw Error("FORBIDDEN");
     const { data: actor, error: aerr } = await db()
       .from("mechanics")
       .select("id")

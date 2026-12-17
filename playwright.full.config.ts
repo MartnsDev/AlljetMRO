@@ -63,6 +63,7 @@ export default defineConfig({
         "**/scanner.spec.ts",
         "**/tools.spec.ts",
         "**/components.spec.ts",
+        "**/part-tracking.spec.ts",
         "**/work-order-report.spec.ts",
       ],
       use: {
@@ -86,6 +87,7 @@ export default defineConfig({
         "**/scanner.spec.ts",
         "**/tools.spec.ts",
         "**/components.spec.ts",
+        "**/part-tracking.spec.ts",
         "**/work-order-report.spec.ts",
       ],
       use: {
@@ -104,6 +106,7 @@ export default defineConfig({
         "**/scanner.spec.ts",
         "**/tools.spec.ts",
         "**/components.spec.ts",
+        "**/part-tracking.spec.ts",
         "**/work-order-report.spec.ts",
       ],
       use: {

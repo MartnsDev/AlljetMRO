@@ -20,7 +20,12 @@ export async function POST(request: Request) {
       .strict()
       .parse(await jsonBody(request));
     const command = parseCommand(b.command);
-    if (["component_photo", "part_register", "part_location_update"].includes(command.action)) throw Error("INVALID_OPERATION");
+    if (
+      ["component_photo", "part_register", "part_location_update"].includes(
+        command.action,
+      )
+    )
+      throw Error("INVALID_OPERATION");
     await requireInventoryAvailable(command);
     const result = await rpc("run_operation", {
       p_session: s.id,

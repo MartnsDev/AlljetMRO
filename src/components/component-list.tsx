@@ -169,8 +169,17 @@ export async function ComponentList({
                 <span className="badge">{label(r.logistics)}</span>{" "}
                 {label(r.condition)}
               </p>
-              {r.location_photo_status !== undefined && <TrackingPhoto id={r.location_photo_version_id} status={r.location_photo_status} title="Localização atual" date={r.location_photo_created_at}/>}
-              <p>{r.location} · {label(r.work_status)}</p>
+              {r.location_photo_status !== undefined && (
+                <TrackingPhoto
+                  id={r.location_photo_version_id}
+                  status={r.location_photo_status}
+                  title="Localização atual"
+                  date={r.location_photo_created_at}
+                />
+              )}
+              <p>
+                {r.location} · {label(r.work_status)}
+              </p>
               <small>
                 Instalação: {r.installed_at || "data física não informada"}
                 <br />

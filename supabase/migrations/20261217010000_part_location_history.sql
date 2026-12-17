@@ -13,7 +13,7 @@ create index part_location_latest_photo on public.component_photos(part_id,locat
 create table public.part_revisions(
  id uuid primary key default gen_random_uuid(), part_id uuid not null references public.part_instances,
  revision integer not null check(revision>0), operation_id uuid, actor_id uuid references public.mechanics,
- actor_name text, reason text not null, source text not null, created_at timestamptz not null default now(),
+ actor_name text, reason text not null, source text not null, created_at timestamptz not null default clock_timestamp(),
  before_data jsonb, after_data jsonb not null, changed_fields text[] not null,
  unique(part_id,revision)
 );
@@ -103,7 +103,7 @@ create function public.part_photo_context() returns trigger language plpgsql set
  select * into u from public.part_instances where id=NEW.part_id for share;
  select s.mechanic_id into actor from public.access_sessions s join public.mechanics m on m.id=s.mechanic_id where s.id=nullif(current_setting('app.session_id',true),'')::uuid and s.revoked_at is null and s.expires_at>now() and m.active;
  if actor is null then raise exception 'FORBIDDEN';end if;
- NEW.mechanic_id:=actor;NEW.location_key:=u.location_key;NEW.location_snapshot:=public.part_location_context(to_jsonb(u));return NEW;end$$;
+ NEW.created_at:=clock_timestamp();NEW.mechanic_id:=actor;NEW.location_key:=u.location_key;NEW.location_snapshot:=public.part_location_context(to_jsonb(u));return NEW;end$$;
 create trigger a_part_photo_context before insert on public.component_photos for each row execute function public.part_photo_context();
 -- A renamed/reparented container refreshes its descendants without losing their old path snapshots.
 create function public.part_container_changed() returns trigger language plpgsql set search_path='' as $$
@@ -126,7 +126,7 @@ create trigger immutable_part_revisions before update or delete on public.part_r
 create trigger no_truncate_part_revisions before truncate on public.part_revisions for each statement execute function public.no_audit_rewrite();
 revoke all on function public.part_location_context(jsonb),public.part_snapshot(uuid),public.capture_part_revision(uuid,text),public.part_revision_trigger(),public.part_location_guard(),public.part_photo_context(),public.part_container_changed() from public,anon,authenticated,service_role;
 -- SELECT-only helpers are called by the authenticated server through explicit RPCs below.
-create function public.part_tracking_snapshot(p_part uuid) returns jsonb language sql security definer set search_path='' as $select jsonb_set(public.part_snapshot(p_part),'{unit,version}',to_jsonb((select version from public.part_instances where id=p_part)))$;
+create function public.part_tracking_snapshot(p_part uuid) returns jsonb language sql security definer set search_path='' as $$select jsonb_set(public.part_snapshot(p_part),'{unit,version}',to_jsonb((select version from public.part_instances where id=p_part)))$$;
 revoke all on function public.part_tracking_snapshot(uuid) from public,anon,authenticated;
 grant execute on function public.part_tracking_snapshot(uuid) to service_role;
 commit;

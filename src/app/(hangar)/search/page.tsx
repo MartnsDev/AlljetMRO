@@ -56,7 +56,9 @@ export default async function Search({
         </label>
         <button className="button primary">Pesquisar</button>
       </form>
-      {trackingReady && term.length >= 2 && <TrackedPartResults q={term} page={Math.floor(p)}/>}
+      {trackingReady && term.length >= 2 && (
+        <TrackedPartResults q={term} page={Math.floor(p)} />
+      )}
       {groups.map((g) => (
         <section className="card" key={g.entity}>
           <h2>

@@ -1,5 +1,3 @@
-import { partTrackingReady } from "@/lib/server/part-tracking";
-import { PartEditor } from "@/components/part-editor";
 import { z } from "zod";
 import Link from "next/link";
 import { session } from "@/lib/server/auth";
@@ -29,13 +27,14 @@ export default async function NewComponent({
       <Link href="/records/part_catalog">
         Consultar ou cadastrar P/N e fabricante
       </Link>
-      {await partTrackingReady() ? <PartEditor aircraft={aircraft}/> : <RecordCreate
+      <Link className="button" href="/parts/new">Cadastro completo com localização e fotos</Link>
+      <RecordCreate
         entity="part_instances"
         title="Componente individual"
         aircraftId={aircraft}
         initial={{}}
         fields={resources.part_instances.fields}
-      />}
+      />
       <p>
         A instalação exige condição e documentação conferidas. Na ficha, use
         Registrar instalação para informar aeronave, posição, data e OS.

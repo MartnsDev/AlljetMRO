@@ -52,9 +52,16 @@ export default async function Detail({
   } catch {
     notFound();
   }
-  const tracking = entity === "part_instances" && await partTrackingReady();
+  const tracking = entity === "part_instances" && (await partTrackingReady());
   const query = await searchParams;
-  const bounded = (value?: string) => Math.max(1,Math.min(10000,Number.parseInt(typeof value==="string"?value:"1",10)||1));
+  const bounded = (value?: string) =>
+    Math.max(
+      1,
+      Math.min(
+        10000,
+        Number.parseInt(typeof value === "string" ? value : "1", 10) || 1,
+      ),
+    );
   const custody = entity === "tools" ? await toolCustody(row) : undefined;
   const refs = await referenceLabels(
     [row],
@@ -128,7 +135,18 @@ export default async function Detail({
       {entity === "aircraft" && (
         <ComponentList aircraft={id} query={await searchParams} />
       )}
-      {tracking && <PartTrackingPanel id={id} historyPage={bounded(query.part_history_page)} revision={query.part_revision && /^\\d+$/.test(query.part_revision) ? Math.min(2147483647,Number(query.part_revision)) : undefined} photoPage={bounded(query.part_photo_page)}/>}
+      {tracking && (
+        <PartTrackingPanel
+          id={id}
+          historyPage={bounded(query.part_history_page)}
+          revision={
+            query.part_revision && /^\\d+$/.test(query.part_revision)
+              ? Math.min(2147483647, Number(query.part_revision))
+              : undefined
+          }
+          photoPage={bounded(query.part_photo_page)}
+        />
+      )}
       {entity === "part_instances" && (
         <ComponentPanel
           unit={row}
@@ -171,7 +189,14 @@ export default async function Detail({
           <dl className="detail-list">
             {Object.entries(row)
               .filter(
-                ([key]) => !["id", "version", "lot_version", "location_key", "location_snapshot"].includes(key),
+                ([key]) =>
+                  ![
+                    "id",
+                    "version",
+                    "lot_version",
+                    "location_key",
+                    "location_snapshot",
+                  ].includes(key),
               )
               .map(([key, value]) => (
                 <div key={key}>

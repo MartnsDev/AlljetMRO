@@ -1,3 +1,4 @@
+import { TrackedPhotoViewer } from "./tracked-photo-viewer";
 import Link from "next/link";
 import { db } from "@/lib/server/db";
 import { trackingData, photoStatuses, findTrackedParts } from "@/lib/server/part-tracking";
@@ -6,7 +7,7 @@ import { dateBR } from "@/lib/utils";
 import type { TrackedSnapshot } from "@/lib/domain/part-tracking";
 import { PartEditor } from "./part-editor";
 export function TrackingPhoto({id,status,title,date}:{id?:string|null;status?:string|null;title:string;date?:string|null}) {
- return <figure style={{margin:0}}><figcaption><strong>{title}</strong>{date&&<p>{dateBR(date)}</p>}</figcaption>{id&&status==="clean"?<a href={`/api/documents/${id}?signed=1`} target="_blank" rel="noreferrer"><img src={`/api/documents/${id}?signed=1`} alt={title} width={300} height={220} loading="lazy" style={{width:"100%",maxWidth:360,objectFit:"contain"}}/></a>:<p className="notice">{status==="rejected"?"Fotografia bloqueada":status?"Fotografia aguardando verificação":"Sem fotografia registrada para esta localização / situação"}</p>}</figure>;
+ return <figure style={{margin:0}}><figcaption><strong>{title}</strong>{date&&<p>{dateBR(date)}</p>}</figcaption>{id&&status==="clean"?<TrackedPhotoViewer id={id} title={title}/>:<p className="notice">{status==="rejected"?"Fotografia bloqueada":status?"Fotografia aguardando verificação":"Sem fotografia registrada para esta localização / situação"}</p>}</figure>;
 }
 export async function TrackedPartResults({q,page}:{q:string;page:number}) {
  const data=await findTrackedParts(q,page);

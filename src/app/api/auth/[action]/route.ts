@@ -77,10 +77,20 @@ export async function GET(
   if (action === "me") {
     try {
       const s = await session();
-      const actor = await db().from("mechanics").select("id,name").eq("id", s.mechanic_id).eq("active", true).maybeSingle();
+      const actor = await db()
+        .from("mechanics")
+        .select("id,name")
+        .eq("id", s.mechanic_id)
+        .eq("active", true)
+        .maybeSingle();
       if (actor.error || !actor.data) throw Error("FORBIDDEN");
-      return NextResponse.json({ data: actor.data }, { headers: { "Cache-Control": "private, no-store" } });
-    } catch (error) { return failure(error); }
+      return NextResponse.json(
+        { data: actor.data },
+        { headers: { "Cache-Control": "private, no-store" } },
+      );
+    } catch (error) {
+      return failure(error);
+    }
   }
   if (action !== "status")
     return NextResponse.json({ error: "Não encontrado" }, { status: 404 });

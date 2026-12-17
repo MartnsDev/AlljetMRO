@@ -224,7 +224,9 @@ export function OperationForm({
       .then(async (r) => {
         const b = await r.json();
         if (!r.ok) throw Error(b.error);
-        setActors(automaticActor ? [{ id: b.data.id, label: b.data.name }] : b.data);
+        setActors(
+          automaticActor ? [{ id: b.data.id, label: b.data.name }] : b.data,
+        );
       })
       .catch((e) => setError(e.message));
   }, [open, automaticActor]);
@@ -249,7 +251,10 @@ export function OperationForm({
       const b = await r.json();
       if (!r.ok) throw Error(b.error);
       if (execute) {
-        saved = await execute({ ...pending!, confirmation_id: b.confirmation_id });
+        saved = await execute({
+          ...pending!,
+          confirmation_id: b.confirmation_id,
+        });
       } else {
         const result = await fetch("/api/operations", {
           signal: AbortSignal.timeout(20000),
@@ -343,19 +348,33 @@ export function OperationForm({
               </div>
               <div>
                 <label htmlFor={formId + "-actor"}>Responsável informado</label>
-                {automaticActor ? <><input type="hidden" name="mechanic_id" value={actors[0]?.id || ""} /><p>{actors[0]?.label || "Carregando responsável autenticado…"}</p></> : <select
-                  id={formId + "-actor"}
-                  name="mechanic_id"
-                  required
-                  defaultValue=""
-                >
-                  <option value="">Escolha o responsável</option>
-                  {actors.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.label}
-                    </option>
-                  ))}
-                </select>}
+                {automaticActor ? (
+                  <>
+                    <input
+                      type="hidden"
+                      name="mechanic_id"
+                      value={actors[0]?.id || ""}
+                    />
+                    <p>
+                      {actors[0]?.label ||
+                        "Carregando responsável autenticado…"}
+                    </p>
+                  </>
+                ) : (
+                  <select
+                    id={formId + "-actor"}
+                    name="mechanic_id"
+                    required
+                    defaultValue=""
+                  >
+                    <option value="">Escolha o responsável</option>
+                    {actors.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.label}
+                      </option>
+                    ))}
+                  </select>
+                )}
               </div>
               <label>
                 Redigite a senha geral
@@ -371,8 +390,11 @@ export function OperationForm({
                 />
               </label>
               <p className="fine-print">
-                {automaticActor ? "Usuário autenticado" : "Identificação autodeclarada"}, sem equivalência a assinatura
-                técnica. Confirmação válida por dois minutos.
+                {automaticActor
+                  ? "Usuário autenticado"
+                  : "Identificação autodeclarada"}
+                , sem equivalência a assinatura técnica. Confirmação válida por
+                dois minutos.
               </p>
               {error && (
                 <p className="form-error" role="alert">
@@ -421,8 +443,14 @@ export function OperationForm({
                 setDraft(values);
                 setDraftReason(String(f.get("reason")));
                 let built;
-                try { built = buildData ? buildData(values) : values; }
-                catch (error) { setError(error instanceof Error ? error.message : "Revise os dados."); return; }
+                try {
+                  built = buildData ? buildData(values) : values;
+                } catch (error) {
+                  setError(
+                    error instanceof Error ? error.message : "Revise os dados.",
+                  );
+                  return;
+                }
                 setPending({
                   operation_id: crypto.randomUUID(),
                   command: {

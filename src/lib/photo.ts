@@ -1,5 +1,8 @@
 // Local processing only: normalize orientation, remove metadata and fit phone photos to the upload limit.
-export async function preparePhoto(file: File, maxBytes = 4 * 1024 * 1024): Promise<File> {
+export async function preparePhoto(
+  file: File,
+  maxBytes = 4 * 1024 * 1024,
+): Promise<File> {
   if (
     !/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type) ||
     file.size > 20 * 1024 * 1024
