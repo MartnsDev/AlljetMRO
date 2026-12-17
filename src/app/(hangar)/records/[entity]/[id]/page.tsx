@@ -196,6 +196,10 @@ export default async function Detail({
                     "lot_version",
                     "location_key",
                     "location_snapshot",
+                    "location_detail",
+                    "linked_aircraft_id",
+                    "responsible_mechanic_id",
+                    "work_status",
                   ].includes(key),
               )
               .map(([key, value]) => (

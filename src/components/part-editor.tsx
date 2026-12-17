@@ -15,10 +15,12 @@ import type { Field } from "@/lib/domain/resources";
 type Prepared = { file: File; meta: PartPhotoManifest; url: string };
 function LocationPicker({
   initial,
+  initialLabel,
   onSelect,
 }: {
   initial?: string;
-  onSelect: (id: string) => void;
+  initialLabel: string;
+  onSelect: (id: string, label: string) => void;
 }) {
   const [q, setQ] = useState(""),
     [page, setPage] = useState(1),
@@ -71,14 +73,17 @@ function LocationPicker({
           value={selected}
           onChange={(e) => {
             setSelected(e.target.value);
-            onSelect(e.target.value);
+            onSelect(
+              e.target.value,
+              rows.find((row) => row.id === e.target.value)?.label || initialLabel,
+            );
           }}
         >
           <option value="">
             Selecione o local (deixe vazio para instalação inicial)
           </option>
           {selected && !rows.some((r) => r.id === selected) && (
-            <option value={selected}>Local atual selecionado</option>
+            <option value={selected}>{initialLabel || "Local selecionado"}</option>
           )}
           {rows.map((r) => (
             <option key={r.id} value={r.id}>
@@ -130,6 +135,9 @@ export function PartEditor({
     lock = useRef(false);
   const [location, setLocation] = useState(
     String(snapshot?.unit.location_id || ""),
+  );
+  const [locationLabel, setLocationLabel] = useState(
+    snapshot?.location.label || "",
   );
   useEffect(
     () => () => {
@@ -285,10 +293,33 @@ export function PartEditor({
         return result.data;
       }}
       hiddenSummaryKeys={["photos", "profile"]}
-      reviewData={(data) => ({ ...data, photos: undefined })}
+      reviewData={(data) => ({
+        ...Object.fromEntries(
+          Object.entries(data).filter(
+            ([key]) =>
+              ![
+                "photos",
+                "profile",
+                "part_id",
+                "version",
+                "installation_id",
+                "location_id",
+              ].includes(key),
+          ),
+        ),
+        Destino: locationLabel || "Aeronave e posição informadas",
+        "Fotografias novas": prepared.current.length,
+      })}
       content={
         <div className="stack">
-          <LocationPicker initial={location} onSelect={setLocation} />
+          <LocationPicker
+            initial={location}
+            initialLabel={locationLabel}
+            onSelect={(id, label) => {
+              setLocation(id);
+              setLocationLabel(id ? label : "");
+            }}
+          />
           {snapshot && (
             <p>
               Local atual: {snapshot.location.label}. Mudanças de local exigem

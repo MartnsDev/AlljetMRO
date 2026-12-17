@@ -227,6 +227,7 @@ test("tracking: mobile camera/gallery compression and complete registration use 
   await d.getByRole("button", { name: "Revisar e confirmar" }).click();
   await expect(d.locator('select[name="mechanic_id"]')).toHaveCount(0);
   await expect(d).toContainText("César");
+  await expect(d).toContainText(f.t);
   await d.getByLabel("Redigite a senha geral").fill(process.env.TEST_PIN!);
   const saved = page.waitForResponse(
     (r) =>
