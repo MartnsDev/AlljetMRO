@@ -66,6 +66,28 @@ export function RecordActions({
           }}
         />
       )}
+      {entity === "work_orders" && (
+        <form
+          action={"/api/work-orders/" + row.id + "/report"}
+          className="stack"
+          style={{ width: "100%", maxWidth: 360, minWidth: 0 }}
+        >
+          <label>
+            Página do relatório (até 25 registros por seção)
+            <input
+              type="number"
+              name="page"
+              defaultValue={1}
+              min={1}
+              max={10000}
+              required
+            />
+          </label>
+          <button className="button outline">
+            Baixar relatório da OS (PDF)
+          </button>
+        </form>
+      )}
       {entity === "aircraft" && (
         <OperationForm
           title="Alterar matrícula"

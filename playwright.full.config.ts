@@ -63,6 +63,7 @@ export default defineConfig({
         "**/scanner.spec.ts",
         "**/tools.spec.ts",
         "**/components.spec.ts",
+        "**/work-order-report.spec.ts",
       ],
       use: {
         browserName: "firefox",
@@ -85,6 +86,7 @@ export default defineConfig({
         "**/scanner.spec.ts",
         "**/tools.spec.ts",
         "**/components.spec.ts",
+        "**/work-order-report.spec.ts",
       ],
       use: {
         channel: process.env.PLAYWRIGHT_CHANNEL || "chrome",
@@ -102,6 +104,7 @@ export default defineConfig({
         "**/scanner.spec.ts",
         "**/tools.spec.ts",
         "**/components.spec.ts",
+        "**/work-order-report.spec.ts",
       ],
       use: {
         ...devices["Pixel 7"],
