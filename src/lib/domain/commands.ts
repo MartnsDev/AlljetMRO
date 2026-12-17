@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { componentCommands } from "./components";
+import { partRegister, partLocationUpdate } from "./part-tracking";
 import { resourceSchema, resources } from "./resources";
 const id = z.uuid(),
   n = z.number().finite().positive().max(1e12),
@@ -7,6 +8,8 @@ const id = z.uuid(),
   optionalId = id.nullable().optional();
 const definitions: Record<string, z.ZodType> = {
   ...componentCommands,
+  part_register: partRegister,
+  part_location_update: partLocationUpdate,
   document_version: z
     .object({
       document_id: id,

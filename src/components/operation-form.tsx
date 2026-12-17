@@ -177,7 +177,11 @@ export function OperationForm({
   execute,
   hiddenSummaryKeys = [],
   reviewData,
+  content,
+  automaticActor = false,
 }: {
+  content?: React.ReactNode;
+  automaticActor?: boolean;
   title: string;
   description?: string;
   fields?: Field[];
@@ -194,7 +198,7 @@ export function OperationForm({
     command: Command;
     operation_id: string;
     confirmation_id: string;
-  }) => Promise<void>;
+  }) => Promise<unknown>;
   hiddenSummaryKeys?: string[];
   reviewData?: (data: Record<string, unknown>) => Record<string, unknown>;
 }) {
@@ -216,14 +220,14 @@ export function OperationForm({
     [error, setError] = useState("");
   useEffect(() => {
     if (!open) return;
-    fetch("/api/options/mechanics")
+    fetch(automaticActor ? "/api/auth/me" : "/api/options/mechanics")
       .then(async (r) => {
         const b = await r.json();
         if (!r.ok) throw Error(b.error);
-        setActors(b.data);
+        setActors(automaticActor ? [{ id: b.data.id, label: b.data.name }] : b.data);
       })
       .catch((e) => setError(e.message));
-  }, [open]);
+  }, [open, automaticActor]);
   async function submit(form: HTMLFormElement) {
     if (inFlight.current || !pending) return;
     inFlight.current = true;
@@ -245,7 +249,7 @@ export function OperationForm({
       const b = await r.json();
       if (!r.ok) throw Error(b.error);
       if (execute) {
-        await execute({ ...pending!, confirmation_id: b.confirmation_id });
+        saved = await execute({ ...pending!, confirmation_id: b.confirmation_id });
       } else {
         const result = await fetch("/api/operations", {
           signal: AbortSignal.timeout(20000),
@@ -339,7 +343,7 @@ export function OperationForm({
               </div>
               <div>
                 <label htmlFor={formId + "-actor"}>Responsável informado</label>
-                <select
+                {automaticActor ? <><input type="hidden" name="mechanic_id" value={actors[0]?.id || ""} /><p>{actors[0]?.label || "Carregando responsável autenticado…"}</p></> : <select
                   id={formId + "-actor"}
                   name="mechanic_id"
                   required
@@ -351,7 +355,7 @@ export function OperationForm({
                       {a.label}
                     </option>
                   ))}
-                </select>
+                </select>}
               </div>
               <label>
                 Redigite a senha geral
@@ -367,7 +371,7 @@ export function OperationForm({
                 />
               </label>
               <p className="fine-print">
-                Identificação autodeclarada, sem equivalência a assinatura
+                {automaticActor ? "Usuário autenticado" : "Identificação autodeclarada"}, sem equivalência a assinatura
                 técnica. Confirmação válida por dois minutos.
               </p>
               {error && (
@@ -416,13 +420,16 @@ export function OperationForm({
                 );
                 setDraft(values);
                 setDraftReason(String(f.get("reason")));
+                let built;
+                try { built = buildData ? buildData(values) : values; }
+                catch (error) { setError(error instanceof Error ? error.message : "Revise os dados."); return; }
                 setPending({
                   operation_id: crypto.randomUUID(),
                   command: {
                     ...openedCommand,
                     data: {
                       ...openedCommand.data,
-                      ...(buildData ? buildData(values) : values),
+                      ...built,
                     },
                     reason: String(f.get("reason")),
                   },
@@ -442,6 +449,7 @@ export function OperationForm({
                   />
                 </div>
               ))}
+              {content}
               <label>
                 Motivo / resumo da alteração
                 <textarea

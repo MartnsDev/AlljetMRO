@@ -1,3 +1,5 @@
+import { TrackingPhoto } from "./part-tracking-panel";
+import type { TrackedPartRow } from "@/lib/server/part-tracking";
 import Link from "next/link";
 import {
   componentList,
@@ -103,7 +105,7 @@ export async function ComponentList({
               </tr>
             </thead>
             <tbody>
-              {rows.map((r) => (
+              {(rows as TrackedPartRow[]).map((r) => (
                 <tr key={r.id}>
                   <td>
                     <Link href={`/records/part_instances/${r.id}`}>
@@ -167,6 +169,8 @@ export async function ComponentList({
                 <span className="badge">{label(r.logistics)}</span>{" "}
                 {label(r.condition)}
               </p>
+              {r.location_photo_status !== undefined && <TrackingPhoto id={r.location_photo_version_id} status={r.location_photo_status} title="Localização atual" date={r.location_photo_created_at}/>}
+              <p>{r.location} · {label(r.work_status)}</p>
               <small>
                 Instalação: {r.installed_at || "data física não informada"}
                 <br />

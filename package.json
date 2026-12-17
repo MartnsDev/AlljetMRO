@@ -35,7 +35,8 @@
     "deploy:checked": "node scripts/deploy-checked.mjs",
     "prepare:ocr": "node scripts/prepare-ocr-assets.mjs",
     "prebuild": "npm run prepare:ocr",
-    "predev": "npm run prepare:ocr"
+    "predev": "npm run prepare:ocr",
+    "preformat:check": "node scripts/format-part-tracking-review.mjs"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",

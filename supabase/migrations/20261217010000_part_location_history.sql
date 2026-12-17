@@ -86,7 +86,9 @@ create function public.part_revision_trigger() returns trigger language plpgsql 
  return NEW;end$$;
 create function public.part_location_guard() returns trigger language plpgsql set search_path='' as $$
  declare context jsonb;begin
- if NEW.logistics='installed' then NEW.linked_aircraft_id:=NEW.aircraft_id;end if;
+ if NEW.logistics='installed' then
+ if NEW.work_status in ('in_maintenance','in_inspection') then raise exception 'UNAVAILABLE';end if;
+ NEW.linked_aircraft_id:=NEW.aircraft_id;end if;
  context:=public.part_location_context(to_jsonb(NEW));
  if TG_OP='INSERT' then
   NEW.location_key:=gen_random_uuid();
@@ -124,7 +126,7 @@ create trigger immutable_part_revisions before update or delete on public.part_r
 create trigger no_truncate_part_revisions before truncate on public.part_revisions for each statement execute function public.no_audit_rewrite();
 revoke all on function public.part_location_context(jsonb),public.part_snapshot(uuid),public.capture_part_revision(uuid,text),public.part_revision_trigger(),public.part_location_guard(),public.part_photo_context(),public.part_container_changed() from public,anon,authenticated,service_role;
 -- SELECT-only helpers are called by the authenticated server through explicit RPCs below.
-create function public.part_tracking_snapshot(p_part uuid) returns jsonb language sql security definer set search_path='' as $$select public.part_snapshot(p_part)$$;
+create function public.part_tracking_snapshot(p_part uuid) returns jsonb language sql security definer set search_path='' as $select jsonb_set(public.part_snapshot(p_part),'{unit,version}',to_jsonb((select version from public.part_instances where id=p_part)))$;
 revoke all on function public.part_tracking_snapshot(uuid) from public,anon,authenticated;
 grant execute on function public.part_tracking_snapshot(uuid) to service_role;
 commit;

@@ -1,3 +1,5 @@
+import { partTrackingReady } from "@/lib/server/part-tracking";
+import { TrackedPartResults } from "@/components/part-tracking-panel";
 import Link from "next/link";
 import { list } from "@/lib/server/queries";
 import { resources } from "@/lib/domain/resources";
@@ -11,9 +13,10 @@ export default async function Search({
     page = typeof params.page === "string" ? params.page : "1";
   const term = q.trim().slice(0, 100),
     p = Math.max(1, Math.min(1000, Number(page) || 1));
+  const trackingReady = await partTrackingReady();
   const entities = [
     "part_catalog",
-    "part_instances",
+    ...(trackingReady ? [] : ["part_instances"]),
     "stock_lots",
     "tools",
     "aircraft",
@@ -53,6 +56,7 @@ export default async function Search({
         </label>
         <button className="button primary">Pesquisar</button>
       </form>
+      {trackingReady && term.length >= 2 && <TrackedPartResults q={term} page={Math.floor(p)}/>}
       {groups.map((g) => (
         <section className="card" key={g.entity}>
           <h2>

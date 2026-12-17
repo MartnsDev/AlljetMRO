@@ -39,7 +39,7 @@ export const resources: Record<string, Resource> = {
       {
         key: "kind",
         label: "Tipo",
-        type: "select:hangar,workshop,bay,cabinet,shelf,drawer,box,receiving,quarantine,external,other",
+        type: "select:hangar,workshop,bay,cabinet,cart,shelf,drawer,box,receiving,quarantine,external,other",
         required: true,
       },
       {
@@ -1040,6 +1040,10 @@ export const statusLabels: Record<string, string> = {
   bay: "Baia",
   cabinet: "Armário",
   shelf: "Prateleira",
+  cart: "Carrinho",
+  in_maintenance: "Em manutenção",
+  in_inspection: "Em inspeção",
+  not_informed: "Não informado",
   drawer: "Gaveta",
   box: "Caixa",
   receiving: "Recebimento",

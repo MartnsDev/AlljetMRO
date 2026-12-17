@@ -192,6 +192,10 @@ export async function failure(error: unknown) {
       400,
       "O retorno previsto precisa ser posterior ao momento da retirada.",
     ],
+    PART_TRACKING_UNAVAILABLE: [503, "O cadastro com localização e histórico aguarda a atualização do banco neste ambiente."],
+    PART_LOCATION_INVALID: [409, "Escolha uma localização ativa para a peça."],
+    PART_LOCATION_PHOTO_REQUIRED: [400, "Inclua uma foto da peça e uma do novo local."],
+    PART_EXTERNAL_CUSTODY: [409, "A peça está em custódia externa. Registre o retorno pela remessa antes de alterar o local interno."],
     NOT_FOUND: [404, "Registro não encontrado."],
     EMAIL_DISABLED: [503, "O envio de e-mail ainda não está configurado."],
   };

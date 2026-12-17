@@ -56,7 +56,10 @@ create function public.part_tracking_operation(action text,d jsonb) returns json
   or not exists(select 1 from jsonb_array_elements(d->'photos') x where x->>'kind'<>'location')
  ) then raise exception 'PART_LOCATION_PHOTO_REQUIRED';end if;
  -- Profile/history use the existing component and evidence validation.
- p:=p||jsonb_build_object('name',coalesce(d->>'name',p->>'name'),'description',d->>'description','notes',d->>'notes');
+ if action='part_location_update' then p:=coalesce((select to_jsonb(cp)-array['id','version','created_at','updated_at'] from public.component_profiles cp where cp.id=u.id),'{}')||p;end if;
+ p:=p||jsonb_build_object('name',d->>'name');
+ if d?'description' then p:=p||jsonb_build_object('description',d->'description');end if;
+ if d?'notes' then p:=p||jsonb_build_object('notes',d->'notes');end if;
  if p->>'evidence_document_id' is not null and action='part_register' then
   perform 1 from public.documents where id=(p->>'evidence_document_id')::uuid and archived_at is null for share;
   if not found then raise exception 'COMPONENT_EVIDENCE';end if;

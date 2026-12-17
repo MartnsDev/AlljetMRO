@@ -6,7 +6,7 @@ import { db, rpc, securityBoundaryReady } from "@/lib/server/db";
 import { failure } from "@/lib/server/errors";
 import { createHash } from "node:crypto";
 export async function GET(
-  _: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
@@ -26,11 +26,24 @@ export async function GET(
       v.size_bytes > 4194304
     )
       throw Error("FORBIDDEN");
-    const { data: file, error: downloadError } = await db()
-      .storage.from("operational-documents")
-      .download(v.object_path);
-    if (downloadError || !file) throw Error("NOT_FOUND");
-    const bytes = Buffer.from(await file.arrayBuffer());
+    let bytes: Buffer;
+    if (new URL(request.url).searchParams.get("signed") === "1") {
+      const { data, error } = await db().storage.from("operational-documents").createSignedUrl(v.object_path, 60);
+      if (error || !data?.signedUrl) throw Error("NOT_FOUND");
+      const url = new URL(data.signedUrl), expected = new URL(process.env.SUPABASE_URL!);
+      if (url.origin !== expected.origin || !url.pathname.startsWith("/storage/v1/object/sign/operational-documents/")) throw Error("FORBIDDEN");
+      const response = await fetch(url, { cache: "no-store", redirect: "error", signal: AbortSignal.timeout(20000) });
+      if (!response.ok) throw Error("NOT_FOUND");
+      // Bound even a malformed Storage response before allocating the complete payload.
+      const reader=response.body?.getReader(); if(!reader)throw Error("NOT_FOUND");
+      const chunks:Uint8Array[]=[];let size=0;
+      try { while(true){const next=await reader.read();if(next.done)break;size+=next.value.byteLength;if(size>v.size_bytes)throw Error("FORBIDDEN");chunks.push(next.value);} } finally { await reader.cancel(); }
+      bytes=Buffer.concat(chunks);
+    } else {
+      const { data: file, error: downloadError } = await db().storage.from("operational-documents").download(v.object_path);
+      if (downloadError || !file) throw Error("NOT_FOUND");
+      bytes=Buffer.from(await file.arrayBuffer());
+    }
     if (
       bytes.length !== v.size_bytes ||
       createHash("sha256").update(bytes).digest("hex") !== v.sha256

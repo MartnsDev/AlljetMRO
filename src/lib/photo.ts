@@ -1,5 +1,5 @@
 // Local processing only: normalize orientation, remove metadata and fit phone photos to the upload limit.
-export async function preparePhoto(file: File): Promise<File> {
+export async function preparePhoto(file: File, maxBytes = 4 * 1024 * 1024): Promise<File> {
   if (
     !/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type) ||
     file.size > 20 * 1024 * 1024
@@ -43,11 +43,11 @@ export async function preparePhoto(file: File): Promise<File> {
       const blob = await new Promise<Blob | null>((resolve) =>
         canvas.toBlob(resolve, "image/jpeg", quality),
       );
-      if (blob && blob.size <= 4 * 1024 * 1024)
+      if (blob && blob.size <= maxBytes)
         return new File([blob], "foto-documento.jpg", { type: "image/jpeg" });
     }
     throw Error(
-      "A foto ainda excede 4 MB. Fotografe apenas a área necessária.",
+      `A foto ainda excede ${Math.round(maxBytes / 1024 / 1024)} MB. Fotografe apenas a área necessária.`,
     );
   } finally {
     URL.revokeObjectURL(url);
