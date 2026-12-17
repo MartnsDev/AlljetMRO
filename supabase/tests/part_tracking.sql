@@ -68,3 +68,21 @@ do $$begin
  begin update public.part_revisions set reason='alterado' where part_id=tests.id('trace-part');raise exception 'unexpected';exception when others then if sqlerrm<>'FORBIDDEN' then raise;end if;end;
  begin delete from public.part_revisions where part_id=tests.id('trace-part');raise exception 'unexpected';exception when others then if sqlerrm<>'FORBIDDEN' then raise;end if;end;
 end$$;
+
+-- Installed registration/removal uses the existing physical episode rather than bypassing it.
+do $$declare r jsonb;trace_id uuid;ep uuid;u public.part_instances;old_key uuid;begin
+ r:=tests.tracked('part_register',jsonb_build_object('name','Pitot instalado rastreável','part_number','TRACE-PN','serial_number','TRACE-INSTALLED','manufacturer','ALLJET','initial_state','installed','position','TRACE-POS','installed_at',(now() at time zone 'America/Sao_Paulo')::date,'linked_aircraft_id',tests.id('aircraft'),'condition','serviceable','documentation','complete','work_status','not_informed','photos',tests.tracking_photos()));
+ trace_id:=(r->>'id')::uuid;
+ select * into u from public.part_instances where part_instances.id=trace_id;
+ select ci.id into ep from public.component_installations ci where ci.part_id=trace_id and closed_at is null;
+ perform tests.assert(u.logistics='installed' and ep is not null,'installed registration creates its formal episode');
+ perform tests.tracked('part_location_update',jsonb_build_object('part_id',trace_id,'version',u.version,'installation_id',ep,'removed_at',(now() at time zone 'America/Sao_Paulo')::date,'name','Pitot removido rastreável','location_id',tests.id('trace-drawer'),'location_detail','Suporte azul','condition','quarantine','documentation','complete','work_status','in_inspection','linked_aircraft_id',tests.id('aircraft'),'photos',tests.tracking_photos()));
+ perform tests.assert((select logistics='stored' and documentation='pending' and condition='quarantine' from public.part_instances where part_instances.id=trace_id),'removal never automatically releases technical documentation');
+ perform tests.assert((select closed_at is not null from public.component_installations where component_installations.id=ep),'removal closes existing installation');
+ perform tests.assert((public.part_tracking_snapshot(trace_id)->'location'->>'label') like '%Gaveta 5%Suporte azul%','custom location detail is searchable and preserved');
+ select location_key into old_key from public.part_instances where part_instances.id=trace_id;
+ perform tests.call(jsonb_build_object('action','update','entity','locations','id',tests.id('trace-cart'),'version',1,'data',jsonb_build_object('name','Carrinho 4','code','TRACE-C3','kind','cart','parent_id',tests.id('trace-bay'),'active',true),'reason','Renomeação de carrinho TESTE'));
+ perform tests.assert((select location_key<>old_key from public.part_instances where part_instances.id=trace_id),'parent rename starts fresh location evidence');
+ perform tests.assert(exists(select 1 from public.part_revisions where part_id=trace_id and before_data->'location'->>'label' like '%Carrinho 3%' and after_data->'location'->>'label' like '%Carrinho 4%'),'rename records old and new full paths');
+ perform tests.assert((public.list_components(null,'TRACE-INSTALLED','all')->'rows'->0->>'location_photo_version_id') is null,'a photograph of the previous container label is not current evidence');
+end$$;

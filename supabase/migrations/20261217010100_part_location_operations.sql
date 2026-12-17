@@ -2,7 +2,7 @@ begin;
 create function public.part_tracking_operation(action text,d jsonb) returns jsonb language plpgsql set search_path='' as $$
  declare u public.part_instances; catalog public.part_catalog; ep public.component_installations;
  p jsonb:=coalesce(d->'profile','{}'); ph jsonb; result jsonb; actor uuid; target uuid; linked uuid;
- doc uuid; ver int; op uuid:=nullif(current_setting('app.operation_id',true),'')::uuid;
+ doc uuid; new_part uuid:=gen_random_uuid(); ver int; op uuid:=nullif(current_setting('app.operation_id',true),'')::uuid;
  paths jsonb:='[]'; prior_context text:=current_setting('app.component_context',true);begin
  select s.mechanic_id into actor from public.access_sessions s join public.mechanics m on m.id=s.mechanic_id
  where s.id=nullif(current_setting('app.session_id',true),'')::uuid and s.revoked_at is null and s.expires_at>now() and m.active;
@@ -27,12 +27,18 @@ create function public.part_tracking_operation(action text,d jsonb) returns json
   if found and catalog.archived_at is not null then raise exception 'PART_REFERENCE_INVALID';end if;
   if catalog.id is null then insert into public.part_catalog(name,part_number,manufacturer,unit,minimum_stock)
    values(btrim(d->>'name'),btrim(d->>'part_number'),nullif(btrim(d->>'manufacturer'),''),'un',0) returning * into catalog;end if;
-  insert into public.part_instances(catalog_id,serial_number,location_id,location_detail,condition,documentation,linked_aircraft_id,responsible_mechanic_id,work_status)
-  values(catalog.id,btrim(d->>'serial_number'),target,nullif(btrim(d->>'location_detail'),''),d->>'condition',d->>'documentation',linked,coalesce((d->>'responsible_mechanic_id')::uuid,actor),coalesce(d->>'work_status','not_informed')) returning * into u;
   if d->>'initial_state'='installed' then
-   if target is not null or linked is null then raise exception 'INVALID_OPERATION';end if;
-   perform public.component_operation('component_install',jsonb_build_object('part_id',u.id,'version',u.version,'aircraft_id',linked,'position',d->>'position','installed_at',d->>'installed_at','work_order_id',d->>'work_order_id'));
+   if target is not null or linked is null or (d->>'installed_at')::date is null or (d->>'installed_at')::date>(now() at time zone 'America/Sao_Paulo')::date then raise exception 'INVALID_OPERATION';end if;
+   if d->>'work_order_id' is not null then
+    perform 1 from public.work_orders where id=(d->>'work_order_id')::uuid and aircraft_id=linked and archived_at is null and status not in ('cancelled','closed') for share;
+    if not found then raise exception 'INVALID_OPERATION';end if;
+   end if;
+   perform set_config('app.component_context',jsonb_build_object('register_part_id',new_part,'installed_at',d->>'installed_at','work_order_id',d->>'work_order_id')::text,true);
   elsif d->>'initial_state' is distinct from 'stored' or target is null then raise exception 'PART_LOCATION_INVALID';end if;
+  insert into public.part_instances(id,catalog_id,serial_number,location_id,location_detail,condition,documentation,linked_aircraft_id,responsible_mechanic_id,work_status,logistics,aircraft_id,position)
+  values(new_part,catalog.id,btrim(d->>'serial_number'),target,nullif(btrim(d->>'location_detail'),''),d->>'condition',d->>'documentation',linked,coalesce((d->>'responsible_mechanic_id')::uuid,actor),coalesce(d->>'work_status','not_informed'),
+   case when d->>'initial_state'='installed' then 'installed' else 'stored' end,case when d->>'initial_state'='installed' then linked end,case when d->>'initial_state'='installed' then btrim(d->>'position') end) returning * into u;
+  perform set_config('app.component_context',coalesce(prior_context,''),true);
  else
   select * into u from public.part_instances where id=(d->>'part_id')::uuid and archived_at is null for update;
   if not found then raise exception 'NOT_FOUND';end if;
@@ -78,6 +84,16 @@ create function public.part_tracking_operation(action text,d jsonb) returns json
  select version into ver from public.part_instances where id=u.id;
  return jsonb_build_object('id',u.id,'version',ver,'object_paths',paths);
  end$$;
+-- Initial installed registration has no fictitious storage location. The existing transition
+-- trigger validates the aircraft/position/condition and creates its formal installation episode.
+-- Only this internal, non-executable handler can set the per-unit registration context.
+do $identity$declare body text;marker text:=$location$  perform 1 from public.locations where id=new.location_id and active and archived_at is null for share;
+  if not found then raise exception 'PART_REFERENCE_INVALID';end if;$location$;begin
+ select pg_get_functiondef('public.guard_part_identity()'::regprocedure) into body;
+ if strpos(body,marker)=0 then raise exception 'Unknown identity guard layout';end if;
+ body:=replace(body,marker,'  if not (new.logistics=''installed'' and new.location_id is null and coalesce(nullif(current_setting(''app.component_context'',true),''''),''{}'')::jsonb->>''register_part_id''=new.id::text) then '||marker||' end if;');
+ execute body;
+end$identity$;
 revoke all on function public.part_tracking_operation(text,jsonb) from public,anon,authenticated,service_role;
 do $migration$declare f regprocedure;body text;marker text:=' if action in (''component_profile''';begin
  f:=to_regprocedure('public.run_operation_legacy(uuid,uuid,uuid,text,jsonb)');

@@ -19,7 +19,7 @@ export async function GET(request: Request) {
       .max(10000)
       .parse(params.get("page") ?? 1);
     const data = await rpc("part_location_options", { p_q: q, p_page: page });
-    return NextResponse.json(data, {
+    return NextResponse.json({ data }, {
       headers: { "Cache-Control": "private, no-store" },
     });
   } catch (error) {
