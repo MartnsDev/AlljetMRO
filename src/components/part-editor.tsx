@@ -75,7 +75,8 @@ function LocationPicker({
             setSelected(e.target.value);
             onSelect(
               e.target.value,
-              rows.find((row) => row.id === e.target.value)?.label || initialLabel,
+              rows.find((row) => row.id === e.target.value)?.label ||
+                initialLabel,
             );
           }}
         >
@@ -83,7 +84,9 @@ function LocationPicker({
             Selecione o local (deixe vazio para instalação inicial)
           </option>
           {selected && !rows.some((r) => r.id === selected) && (
-            <option value={selected}>{initialLabel || "Local selecionado"}</option>
+            <option value={selected}>
+              {initialLabel || "Local selecionado"}
+            </option>
           )}
           {rows.map((r) => (
             <option key={r.id} value={r.id}>
