@@ -128,7 +128,7 @@ function request(bad = false) {
   for (let i = 0; i < 2; i++)
     form.set(
       "file" + i,
-      new File([bad && i === 1 ? Buffer.from("invalid") : bytes], "photo.png", {
+      new File([Uint8Array.from(bad && i === 1 ? Buffer.from("invalid") : bytes)], "photo.png", {
         type: "image/png",
       }),
     );

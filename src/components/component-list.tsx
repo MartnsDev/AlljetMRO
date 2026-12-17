@@ -134,7 +134,7 @@ export async function ComponentList({
         </div>
       ) : (
         <div className="component-cards">
-          {rows.map((r) => (
+          {(rows as TrackedPartRow[]).map((r) => (
             <article className="component-card" key={r.id}>
               <Link href={`/records/part_instances/${r.id}`}>
                 {r.photo_version_id ? (

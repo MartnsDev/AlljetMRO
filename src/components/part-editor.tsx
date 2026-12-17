@@ -197,6 +197,7 @@ export function PartEditor({
     ...(installationId
       ? [field("removed_at", "Data da remoção", "date", true)]
       : []),
+    field("location_detail", "Localização personalizada", "textarea"),
     field("notes", "Observações", "textarea"),
   ];
   async function add(files: FileList | null, kind: "general" | "location") {
@@ -248,6 +249,7 @@ export function PartEditor({
       automaticActor
       fields={fields}
       initial={{
+        location_detail: unit?.location_detail,
         name: profile.name || snapshot?.catalog.name,
         description: profile.description,
         notes: profile.notes,

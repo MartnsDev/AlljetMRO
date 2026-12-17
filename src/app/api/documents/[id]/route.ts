@@ -91,7 +91,7 @@ export async function GET(
         : v.mime_type === "image/png"
           ? "png"
           : "jpg";
-    return new NextResponse(bytes, {
+    return new NextResponse(Uint8Array.from(bytes), {
       headers: {
         "Content-Type": v.mime_type,
         "Content-Disposition": `attachment; filename="${company.downloadPrefix}-${id}.${ext}"`,
