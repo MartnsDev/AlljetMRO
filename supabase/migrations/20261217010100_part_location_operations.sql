@@ -30,8 +30,8 @@ create function public.part_tracking_operation(action text,d jsonb) returns json
   if d->>'initial_state'='installed' then
    if target is not null or linked is null or (d->>'installed_at')::date is null or (d->>'installed_at')::date>(now() at time zone 'America/Sao_Paulo')::date then raise exception 'INVALID_OPERATION';end if;
    if d->>'work_order_id' is not null then
-    perform 1 from public.work_orders where id=(d->>'work_order_id')::uuid and aircraft_id=linked and archived_at is null and status not in ('cancelled','closed') for share;
-    if not found then raise exception 'INVALID_OPERATION';end if;
+    perform 1 from public.work_orders where id=(d->>'work_order_id')::uuid and aircraft_id=linked and archived_at is null and status not in ('administratively_complete','cancelled') for share;
+    if not found then raise exception 'COMPONENT_WORK_ORDER';end if;
    end if;
    perform set_config('app.component_context',jsonb_build_object('register_part_id',new_part,'installed_at',d->>'installed_at','work_order_id',d->>'work_order_id')::text,true);
   elsif d->>'initial_state' is distinct from 'stored' or target is null then raise exception 'PART_LOCATION_INVALID';end if;
@@ -91,7 +91,7 @@ do $identity$declare body text;marker text:=$location$  perform 1 from public.lo
   if not found then raise exception 'PART_REFERENCE_INVALID';end if;$location$;begin
  select pg_get_functiondef('public.guard_part_identity()'::regprocedure) into body;
  if strpos(body,marker)=0 then raise exception 'Unknown identity guard layout';end if;
- body:=replace(body,marker,'  if not (new.logistics=''installed'' and new.location_id is null and coalesce(nullif(current_setting(''app.component_context'',true),''''),''{}'')::jsonb->>''register_part_id''=new.id::text) then '||marker||' end if;');
+ body:=replace(body,marker,'  if not coalesce((new.logistics=''installed'' and new.location_id is null and coalesce(nullif(current_setting(''app.component_context'',true),''''),''{}'')::jsonb->>''register_part_id''=new.id::text),false) then '||marker||' end if;');
  execute body;
 end$identity$;
 revoke all on function public.part_tracking_operation(text,jsonb) from public,anon,authenticated,service_role;

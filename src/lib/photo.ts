@@ -51,14 +51,20 @@ export async function preparePhoto(
     }
     if (maxBytes < 4 * 1024 * 1024) {
       for (const maxDimension of [2200, 1600]) {
-        const ratio = Math.min(1, maxDimension / Math.max(image.naturalWidth, image.naturalHeight));
+        const ratio = Math.min(
+          1,
+          maxDimension / Math.max(image.naturalWidth, image.naturalHeight),
+        );
         canvas.width = Math.max(1, Math.round(image.naturalWidth * ratio));
         canvas.height = Math.max(1, Math.round(image.naturalHeight * ratio));
         context.fillStyle = "#ffffff";
         context.fillRect(0, 0, canvas.width, canvas.height);
         context.drawImage(image, 0, 0, canvas.width, canvas.height);
-        const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.8));
-        if (blob && blob.size <= maxBytes) return new File([blob], "foto-documento.jpg", { type: "image/jpeg" });
+        const blob = await new Promise<Blob | null>((resolve) =>
+          canvas.toBlob(resolve, "image/jpeg", 0.8),
+        );
+        if (blob && blob.size <= maxBytes)
+          return new File([blob], "foto-documento.jpg", { type: "image/jpeg" });
       }
     }
     throw Error(

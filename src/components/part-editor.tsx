@@ -146,8 +146,8 @@ export function PartEditor({
     return (
       <p className="notice">
         Peça em serviço externo ou trânsito. Registre o retorno em{" "}
-        <Link href="/records/external_shipments">Remessas externas</Link> antes de
-        alterar a localização.
+        <Link href="/records/external_shipments">Remessas externas</Link> antes
+        de alterar a localização.
       </p>
     );
   const field = (
